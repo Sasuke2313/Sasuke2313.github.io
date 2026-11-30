@@ -129,10 +129,16 @@ const EXP = {
   Dominador:{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",22,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",22,2],["★★★",2,0.889],["👑",2,0.16]]},
   Rocket:{c123:[["♦",32,100]],c4:[["♦♦",26,89.99],["♦♦♦",8,5],["♦♦♦♦",6,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",26,59.998],["♦♦♦",8,20],["♦♦♦♦",6,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]}
 };
+// CORREGIDO: Normalizar probabilidades a 100.
+// En Guardianes y Saber el c5 sumaba 100.366, por eso la 👑 quedaba en [100.166,100.366)
+// y Math.random()*100 nunca llegaba ahí. La 👑 era imposible y pegaba en 50001.
 for(const k in EXP){
   for(const slot of ['c123','c4','c5']){
+    let suma = EXP[k][slot].reduce((a,[,,t])=>a+t,0);
     let acum=0;
-    EXP[k][slot]=EXP[k][slot].map(([rare,count,total])=>{ acum+=total; return [rare,count,acum]; });
+    EXP[k][slot]=EXP[k][slot].map(([rare,count,total])=>{ acum += total/suma*100; return [rare,count,acum]; });
+    // Forzar que el último quede exactamente en 100
+    EXP[k][slot][EXP[k][slot].length-1][2]=100;
   }
   const seen=new Set(), pool=[];
   for(const slot of ['c123','c4','c5']){
