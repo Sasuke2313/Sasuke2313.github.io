@@ -5,470 +5,269 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simulador Montecarlo Pokemon TCGP - Christian Lagunes</title>
 <style>
-  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='%23FF0000' stroke-width='2' opacity='0.08'/%3E%3C/svg%3E");background-size:60px 60px;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;color:#3B4CCA}
-  .container{max-width:800px;margin:0 auto}
-  .top-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
-  .top-bar h1{font-size:28px;margin:0;line-height:1}
-  .top-bar p{font-size:14px;color:#333;margin:0}
-  .nav-buttons{display:flex;gap:8px}
-  .nav-btn{font-weight:bold;padding:8px 14px;border-radius:999px;border:2px solid #3B4CCA;background:#fff;color:#3B4CCA;cursor:pointer;font-size:14px}
-  .nav-btn:hover{background:#3B4CCA;color:#fff}
-  .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,0.08);margin-bottom:20px;border:2px solid #3B4CCA}
-  .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
-  .field{display:flex;flex-direction:column;gap:6px}
-  .field label{font-size:13px;font-weight:bold}
-  .field input,.field select{padding:8px;border:1.5px solid #ccc;border-radius:10px;font-size:14px}
-  .btn{padding:10px 18px;border:none;border-radius:999px;background:#FF0000;color:#fff;font-weight:bold;cursor:pointer}
-  .btn:hover{background:#cc0000}
-  .btn-ghost{background:#fff;color:#3B4CCA;border:2px solid #3B4CCA}
-  .muted{color:#666;font-size:13px}
-  .big{font-size:36px;font-weight:900}
-  table{width:100%;border-collapse:collapse;margin-top:10px}
-  th,td{border:1px solid #e5e5e5;padding:8px;text-align:left;font-size:14px}
-  th{background:#f7f7f7}
-  .warn{background:#FFF3CD;border:1px solid #FFC107;padding:10px 12px;border-radius:10px;font-size:14px}
-  .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#FFCB05;font-size:12px;font-weight:bold}
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .box{background:#F8F9FA;border-radius:12px;padding:14px;text-align:center}
-  .box b{font-size:24px;display:block}
-  .hidden{display:none}
-  .input-card{border:1.5px solid #e5e5e5;border-radius:12px;padding:10px}
-  .input-card b{font-size:14px}
-  .input-card .mini{font-size:12px;color:#666}
-  #grafico{width:100%;height:220px}
-  .faq{margin-top:10px}
-  details{background:#F8F9FA;border-radius:10px;padding:10px;margin-bottom:8px}
-  summary{cursor:pointer;font-weight:bold}
-  @media(max-width:640px){.top-bar{flex-direction:column;align-items:flex-start}.top-bar h1{font-size:24px}.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}.big{font-size:28px}}
+  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");margin:0;padding:20px;color:#333}
+  .container{max-width:1000px;margin:0 auto;background:white;padding:20px;border-radius:15px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+  h1{text-align:center;color:#2a75bb;margin-bottom:5px}
+  h1 span{color:#ffcb05;-webkit-text-stroke:1px #2a75bb}
+  .sub{text-align:center;color:#666;margin-bottom:20px}
+  .selector{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}
+  .btn-exp{padding:10px 15px;border:2px solid #ddd;border-radius:20px;background:white;cursor:pointer;font-weight:bold}
+  .btn-exp.active{background:#2a75bb;color:white;border-color:#2a75bb}
+  .panel{background:#f9f9f9;padding:15px;border-radius:10px;margin-bottom:15px}
+  .panel h3{margin-top:0;color:#2a75bb;border-bottom:2px solid #ffcb05;padding-bottom:5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .grid label{font-size:13px;font-weight:bold}
+  .grid input{width:100%;padding:8px;border:1px solid #ddd;border-radius:5px;box-sizing:border-box}
+  .slider-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .slider-row input[type=range]{flex:1}
+  .slider-row span{font-weight:bold;min-width:50px;text-align:center}
+  .btn-calc{background:#ff0000;color:white;border:none;padding:15px 30px;font-size:18px;border-radius:10px;cursor:pointer;width:100%;font-weight:bold;margin-top:10px}
+  .btn-calc:hover{background:#cc0000}
+  .btn-calc:disabled{background:#ccc;cursor:not-allowed}
+  #res{margin-top:20px}
+  .big{font-size:22px;font-weight:bold;text-align:center;background:#e8f5e9;padding:15px;border-radius:10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+  .card{background:#f0f8ff;padding:12px;border-radius:8px;text-align:center}
+  .card b{font-size:20px;color:#2a75bb}
+  .progress{height:20px;background:#eee;border-radius:10px;overflow:hidden;margin:10px 0}
+  .progress div{height:100%;background:#4caf50;width:0%;transition:width .2s}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{padding:8px;border:1px solid #ddd;text-align:center}
+  th{background:#2a75bb;color:white}
+  .info{font-size:13px;color:#666;background:#fffde7;padding:10px;border-radius:5px;margin-top:10px}
+  .warn{font-size:13px;color:#856404;background:#fff3cd;padding:10px;border-radius:5px;margin-top:10px;border:1px solid #ffe69c}
+  .error{font-size:13px;color:#721c24;background:#f8d7da;padding:10px;border-radius:5px;margin-top:10px;border:1px solid #f5c6cb}
+  .tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+  .tab{padding:8px 14px;border:1px solid #ddd;border-radius:20px;background:#eee;cursor:pointer;font-size:13px}
+  .tab.active{background:#2a75bb;color:#fff;border-color:#2a75bb}
+  .coleccion-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .coleccion-box button{padding:10px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:bold}
+  .coleccion-box button.active{background:#2a75bb;color:#fff;border-color:#2a75bb}
+  .nota{font-size:12px;color:#666;margin-top:6px}
+  #contFaltantes{margin-top:10px}
+  #contFaltantes .grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  #contFaltantes label{font-size:12px}
+  .autor{text-align:center;font-size:13px;color:#888;margin-top:20px}
+  .autor a{color:#2a75bb;text-decoration:none;font-weight:bold}
+  .autor a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="top-bar">
-    <div>
-      <h1>⚡ Simulador Montecarlo<br>Pokemon TCG Pocket</h1>
-      <p>¿Cuántos sobres necesitas para completar tu colección?</p>
-    </div>
-    <div class="nav-buttons">
-      <button class="nav-btn" onclick="mostrarVista('sim')">🎲 Simulador</button>
-      <button class="nav-btn" onclick="mostrarVista('como')">📖 Cómo funciona</button>
-    </div>
-  </div>
+  <h1>Simulador <span>Montecarlo</span> Pokemon TCGP</h1>
+  <p class="sub">¿Cuántos sobres necesitas abrir para completar tu colección?</p>
 
-  <div id="vistaSim">
-    <div class="card">
-      <div class="row">
-        <div class="field">
-          <label for="expansion">1. Elige tu expansión</label>
-          <select id="expansion" onchange="cambioExpansion()"></select>
-        </div>
-        <div class="field">
-          <label for="nSim">2. Simulaciones (1 - 1000)</label>
-          <input type="number" id="nSim" value="500" min="1" max="1000">
-        </div>
-        <div class="field">
-          <label for="criterio">3. ¿Qué quieres completar?</label>
-          <select id="criterio" onchange="cambioCriterio()"></select>
-        </div>
-      </div>
+  <div class="selector" id="selExp"></div>
 
-      <div class="row">
-        <div class="field">
-          <label for="cantidadTenidas">4. ¿Cuántas cartas diferentes tienes?</label>
-          <input type="number" id="cantidadTenidas" value="0" min="0" oninput="generarInputsFaltantes()">
-        </div>
-        <div class="field">
-          <label>5. ¿Qué rareza te falta?</label>
-          <span class="muted">Escribe cuántas te faltan de cada rareza.</span>
-        </div>
-      </div>
-
-      <div id="inputsFaltantes" class="grid-3" style="margin-bottom:12px"></div>
-      <div id="alerta" class="warn hidden"></div>
-
-      <div class="row" style="margin-top:14px">
-        <button class="btn" onclick="simular()">🎲 Calcular cuántos sobres necesito</button>
-        <button class="btn btn-ghost" onclick="limpiar()">🧹 Limpiar</button>
-      </div>
-      <p class="muted">Al llenar "¿Cuántas cartas diferentes tienes?" el sistema pondrá en automático cuántas te faltan por rareza. Puedes ajustarlas a mano.</p>
-    </div>
-
-    <div id="resultado" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div><span class="badge" id="resExpansion"></span> <span class="badge" id="resCriterio"></span></div>
-        <span class="muted" id="resSims"></span>
-      </div>
-      <div class="big" id="resMedia"></div>
-      <p class="muted" id="resDetalle"></p>
-      <div class="grid-3">
-        <div class="box"><span>Mediana</span><b id="resMediana"></b><span>sobres</span></div>
-        <div class="box"><span>90% de los casos</span><b id="resP90"></b><span>sobres</span></div>
-        <div class="box"><span>Peor caso</span><b id="resMax"></b><span>sobres</span></div>
-      </div>
-      <div class="grid-2" style="margin-top:10px">
-        <div class="box"><span>Cartas repetidas promedio</span><b id="resRep"></b></div>
-        <div class="box"><span>Paquetes abiertos (promedio)</span><b id="resBench"></b></div>
-      </div>
-      <canvas id="grafico"></canvas>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" onclick="descargarCSV()">⬇ Descargar resultados (CSV)</button>
-        <button class="btn btn-ghost" onclick="compartir()">🔗 Copiar resultado</button>
-      </div>
-      <table id="tablaTop"></table>
-      <p class="muted">Método Montecarlo: se simula abrir sobres con las probabilidades oficiales de la expansión, muchas veces, hasta completar lo que te falta. Se reporta el promedio.</p>
+  <div class="panel">
+    <h3>1. ¿Cuántas cartas diferentes tienes?</h3>
+    <div class="coleccion-box" id="boxColeccion"></div>
+    <div class="nota" id="notaColeccion"></div>
+    <div class="slider-row"><span>Cartas:</span><input type="range" id="rngTienes" min="0" max="285" value="0"><span id="valTienes">0</span></div>
+    <div class="grid">
+      <div><label>Completas (1-3★) / Solo ♦ (1-4♦)</label><input type="number" id="numTienes" min="0" value="0"></div>
+      <div><label>Repetidas (para intercambio)</label><input type="number" id="numRepetidas" min="0" value="0"></div>
+      <div><label>Bench (sobres guardados)</label><input type="number" id="numBench" min="0" value="0"></div>
     </div>
   </div>
 
-  <div id="vistaComo" class="hidden">
-    <div class="card">
-      <h2>📖 Cómo funciona</h2>
-      <p>Este simulador usa <b>Método Montecarlo</b>: en vez de usar una fórmula, abre sobres virtuales miles de veces con las probabilidades oficiales, hasta que completas tu colección. Luego promedia.</p>
-      <div class="faq">
-        <details><summary>1. ¿Qué es Montecarlo?</summary><p>Es simular un proceso aleatorio muchas veces para estimar un resultado. Aquí simulamos abrir sobres hasta completar tu colección, y repetimos 500 veces.</p></details>
-        <details><summary>2. ¿De dónde salen las probabilidades?</summary><p>De las tablas oficiales de cada expansión. Por ejemplo, en Genes Formidables, en la 4ª carta tienes 35/100 de que salga ♦♦, etc.</p></details>
-        <details><summary>3. ¿Qué significa 1ª-3ª carta, 4ª carta, 5ª carta?</summary><p>Cada sobre tiene 5 cartas. Las primeras 3 salen de un grupo común, la 4ª y 5ª de grupos más raros.</p></details>
-        <details><summary>4. ¿Por qué a veces sale un número muy alto?</summary><p>Porque las últimas cartas son muy raras. Es normal que el peor caso sea mucho mayor que el promedio.</p></details>
-        <details><summary>5. ¿Qué es la mediana y el percentil 90?</summary><p>Mediana = la mitad de las simulaciones necesitó menos que eso. Percentil 90 = en el 90% de los casos necesitaste menos que eso. Te sirve para planear con colchón.</p></details>
-        <details><summary>6. ¿Puedo confiar en el resultado?</summary><p>Sí como estimación. Con 500 simulaciones el promedio es estable. Si subes a 1000, es aún más preciso.</p></details>
-      </div>
-      <button class="btn btn-ghost" onclick="mostrarVista('sim')">⬅ Volver al simulador</button>
+  <div class="panel">
+    <h3>2. ¿Qué rareza te falta?</h3>
+    <div class="tabs" id="tabsFaltantes">
+      <button class="tab active" data-tab="completa">Colección Completa</button>
+      <button class="tab" data-tab="diamantes">Solo ♦</button>
+      <button class="tab" data-tab="personalizado">Personalizado</button>
     </div>
+    <div id="contFaltantes"></div>
+    <div class="warn" id="warnFaltantes" style="display:none"></div>
   </div>
+
+  <div class="panel">
+    <h3>3. Configuración</h3>
+    <div class="slider-row"><span>Confianza:</span><input type="range" id="rngConf" min="50" max="99" value="90"><span id="valConf">90%</span></div>
+    <div class="slider-row"><span>Simulaciones:</span><input type="range" id="rngSims" min="100" max="5000" step="100" value="1000"><span id="valSims">1000</span></div>
+    <div class="slider-row"><label><input type="checkbox" id="chkBench" checked> Restar Bench al resultado</label><label><input type="checkbox" id="chkCero" checked> Empezar desde cero</label></div>
+  </div>
+
+  <button class="btn-calc" id="btnCalcular">CALCULAR SOBRES</button>
+  <div id="res"></div>
+
+  <div class="panel">
+    <h3>Referencia de probabilidades</h3>
+    <div id="tablaProb"></div>
+    <div class="info" id="infoProb"></div>
+  </div>
+
+  <p class="autor">Hecho por <a href="https://www.instagram.com/chrislc2313/" target="_blank">Christian Lagunes</a> - Basado en datos oficiales de Pokemon TCG Pocket</p>
 </div>
 
 <script>
-const OPCIONES = {
-  "Genes": [226, 285],
-  "Isla": [68, 86],
-  "Luz": [75, 96],
-  "Festival": [86, 111],
-  "Pugna": [155, 205],
-  "Guardianes": [161, 241],
-  "Saber": [155, 233],
-  "Desfile": [75, 103],
-  "Dominador": [52, 71],
-  "Aura": [42, 63]
+const OPCIONES={
+  "Genes":{t:"Genes Formidables",col:[226,285],n:[226,285],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333]]},
+  "Isla":{t:"La Isla Singular",col:[68,86],n:[68,86],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
+  "Pugna":{t:"Pugna Espacio Temporal",col:[155,205],n:[155,205],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333]]},
+  "Luz":{t:"Luz Triunfal",col:[75,96],n:[75,96],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
+  "Guardianes":{t:"Guardianes Celestiales",col:[161,241],n:[161,241],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
+  "Saber":{t:"Saber Marino y Celeste",col:[155,233],n:[155,233],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
+  "Festival":{t:"Festival Brillante",col:[32,111],n:[32,111],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
+  "Dominador":{t:"Dominador del Cielo y la Tierra",col:[45,155],n:[45,155],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
+  "Aura":{t:"Aura del Destino",col:[27,72],n:[27,72],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
+  "Desfile":{t:"Desfile Sideral",col:[37,62],n:[37,62],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
+  "Aero":{t:"Aero Sideral",col:[37,62],n:[37,62],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]}
 };
 
-// K = cuántos tipos de sobre tiene la expansión
-const K = { Genes: 3, Pugna: 2, Guardianes: 2, Saber: 2 };
+// --- CAMBIO K: aquí se agrega ---
+const K = {
+  Genes: 3,
+  Pugna: 2,
+  Guardianes: 2,
+  Saber: 2
+};
 function getK(tipo){ return K[tipo] || 1; }
 
 // Total REAL por rareza en toda la colección, no por sobre
+// Genes 226 = 102 + 67 + 42 + 15
 const TOTAL_POR_RAREZA = {
   Genes: { "♦":102, "♦♦":67, "♦♦♦":42, "♦♦♦♦":15, "★":24, "★★":29, "★★★":3, "👑":3 },
   Pugna: { "♦":67, "♦♦":54, "♦♦♦":24, "♦♦♦♦":10, "★":24, "★★":23, "★★★":1, "👑":2 },
   Guardianes: { "♦":66, "♦♦":51, "♦♦♦":34, "♦♦♦♦":10, "★":24, "★★":24, "★★★":2, "✨":20, "✨✨":8, "👑":2 },
   Saber: { "♦":67, "♦♦":54, "♦♦♦":24, "♦♦♦♦":10, "★":24, "★★":23, "★★★":1, "✨":20, "✨✨":8, "👑":2 }
 };
+// --- FIN CAMBIO K ---
 
-const EXP = {
-  "Genes": {
-    c123: [["♦",102]],
-    c4: [["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],
-    c5: [["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]]
-  },
-  "Isla": {
-    c123: [["♦",32],["♦♦",28],["♦♦♦",4],["♦♦♦♦",4]],
-    c4: [["★",6],["★★",4],["★★★",1]],
-    c5: [["★",6],["★★",4],["★★★",1]]
-  },
-  "Luz": {
-    c123: [["♦",31],["♦♦",33],["♦♦♦",10],["♦♦♦♦",1]],
-    c4: [["★",9],["★★",4],["★★★",2],["✨",3],["✨✨",1],["👑",2]],
-    c5: [["★",9],["★★",4],["★★★",2],["✨",3],["✨✨",1],["👑",2]]
-  },
-  "Festival": {
-    c123: [["♦",32]],
-    c4: [["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],
-    c5: [["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]]
-  },
-  "Pugna": {
-    c123: [["♦",67]],
-    c4: [["♦♦",34],["♦♦♦",15],["♦♦♦♦",5],["★",11],["★★",13],["★★★",1],["👑",1]],
-    c5: [["♦♦",34],["♦♦♦",15],["♦♦♦♦",5],["★",11],["★★",13],["★★★",1],["👑",1]]
-  },
-  "Guardianes": {
-    c123: [["♦",66]],
-    c4: [["♦♦",33],["♦♦♦",15],["♦♦♦♦",3],["★",12],["★★",13],["★★★",1],["✨",12],["✨✨",5],["👑",1]],
-    c5: [["♦♦",33],["♦♦♦",15],["♦♦♦♦",3],["★",12],["★★",13],["★★★",1],["✨",12],["✨✨",5],["👑",1]]
-  },
-  "Saber": {
-    c123: [["♦",67]],
-    c4: [["♦♦",34],["♦♦♦",15],["♦♦♦♦",5],["★",11],["★★",13],["★★★",1],["✨",12],["✨✨",5],["👑",1]],
-    c5: [["♦♦",34],["♦♦♦",15],["♦♦♦♦",5],["★",11],["★★",13],["★★★",1],["✨",12],["✨✨",5],["👑",1]]
-  },
-  "Desfile": {
-    c123: [["♦",38],["♦♦",21],["♦♦♦",9],["♦♦♦♦",7]],
-    c4: [["★",10],["★★",7],["★★★",1],["✨",4],["✨✨",3],["👑",3]],
-    c5: [["★",10],["★★",7],["★★★",1],["✨",4],["✨✨",3],["👑",3]]
-  },
-  "Dominador": {
-    c123: [["♦",24],["♦♦",21],["♦♦♦",7]],
-    c4: [["★",7],["★★",4],["★★★",1],["✨",3],["✨✨",2],["👑",2]],
-    c5: [["★",7],["★★",4],["★★★",1],["✨",3],["✨✨",2],["👑",2]]
-  },
-  "Aura": {
-    c123: [["♦",24],["♦♦",12],["♦♦♦",6]],
-    c4: [["★",9],["★★",4],["★★★",1],["✨",3],["✨✨",2],["👑",2]],
-    c5: [["★",9],["★★",4],["★★★",1],["✨",3],["✨✨",2],["👑",2]]
-  }
+const EXP={
+  Genes:{c123:[["♦",102]],c4:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],c5:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],god:{r:0.016,c:10}},
+  Isla:{c123:[["♦",32],["♦♦",28],["♦♦♦",4],["♦♦♦♦",4]],c4:[["★",11],["★★",6],["★★★",1]],c5:[["★",11],["★★",6],["★★★",1]],god:{r:0.016,c:10}},
+  Pugna:{c123:[["♦",67]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["👑",2]],god:{r:0.016,c:10}},
+  Luz:{c123:[["♦",31],["♦♦",33],["♦♦♦",10],["♦♦♦♦",1]],c4:[["★",17],["★★",4]],c5:[["★",17],["★★",4]],god:{r:0.016,c:10}},
+  Guardianes:{c123:[["♦",66]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],god:{r:0.016,c:10}},
+  Saber:{c123:[["♦",67]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],god:{r:0.016,c:10}},
+  Festival:{c123:[["♦",32]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
+  Dominador:{c123:[["♦",45]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
+  Aura:{c123:[["♦",27]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
+  Desfile:{c123:[["♦",17],["♦♦",13],["♦♦♦",4],["♦♦♦♦",3]],c4:[["★",13],["★★",10],["★★★",2]],c5:[["★",13],["★★",10],["★★★",2]],god:{r:0.016,c:10}},
+  Aero:{c123:[["♦",17],["♦♦",13],["♦♦♦",4],["♦♦♦♦",3]],c4:[["★",13],["★★",10],["★★★",2]],c5:[["★",13],["★★",10],["★★★",2]],god:{r:0.016,c:10}}
 };
-
-// Pools por slot (para jalar cartas de UN solo sobre)
-for (let tipo in EXP) {
-  let e = EXP[tipo];
-  let mk = arr => {
-    let out = [];
-    arr.forEach(([rareza, count]) => {
-      for (let i = 0; i < count; i++) out.push(rareza + "#" + (i + 1));
-    });
-    return out;
-  };
-  e.pool123 = mk(e.c123);
-  e.pool4 = mk(e.c4);
-  e.pool5 = mk(e.c5);
-  let seen = new Set(), pool = [];
-  [...e.pool123, ...e.pool4, ...e.pool5].forEach(id => {
-    if (!seen.has(id)) { seen.add(id); pool.push(id); }
-  });
-  e.pool = pool;
+Object.keys(EXP).forEach(k=>{let seen=new Set(),pool=[];["c123","c4","c5"].forEach(s=>{EXP[k][s].forEach(([r,c])=>{for(let i=0;i<c;i++){let id=r+"-"+(i+1);if(!seen.has(id)){seen.add(id);pool.push({id,r});}}});});EXP[k].pool=pool;});
+let tipo="Genes",tab="completa",nSeleccionado=226;
+const $=id=>document.getElementById(id);
+const selExp=$("selExp"),boxColeccion=$("boxColeccion"),notaColeccion=$("notaColeccion"),contFaltantes=$("contFaltantes"),warnFaltantes=$("warnFaltantes"),tablaProb=$("tablaProb"),infoProb=$("infoProb");
+function renderExps(){selExp.innerHTML="";Object.keys(OPCIONES).forEach(k=>{let b=document.createElement("button");b.className="btn-exp"+(k===tipo?" active":"");b.textContent=OPCIONES[k].t;b.onclick=()=>{tipo=k;renderExps();renderColeccion();renderFaltantes();renderProb();};selExp.appendChild(b);});}
+function renderColeccion(){boxColeccion.innerHTML="";OPCIONES[tipo].col.forEach((v,i)=>{let b=document.createElement("button");b.textContent=i===0?"Colección Completa: "+v:"Toda 100%: "+v;b.className=(nSeleccionado===v?"active":"");b.onclick=()=>{nSeleccionado=v;$("rngTienes").value=v;$("numTienes").value=v;$("valTienes").textContent=v;renderColeccion();renderFaltantes();};boxColeccion.appendChild(b);});notaColeccion.textContent="Expansión: "+OPCIONES[tipo].t+" | K = "+getK(tipo)+" tipos de sobre";$("rngTienes").max=Math.max(...OPCIONES[tipo].n);}
+function contarPool(){let c={};EXP[tipo].pool.forEach(x=>c[x.r]=(c[x.r]||0)+1);return c;}
+function getTotalesParaInputs(){
+  if(TOTAL_POR_RAREZA[tipo]) return TOTAL_POR_RAREZA[tipo];
+  return contarPool();
 }
-
-function esc(tipo) {
-  if (tipo === "Genes") return "Genes Formidables";
-  if (tipo === "Isla") return "Isla Singular";
-  if (tipo === "Luz") return "Luz Triunfal";
-  if (tipo === "Festival") return "Festival Brillante";
-  if (tipo === "Pugna") return "Pugna Espacio Temporal";
-  if (tipo === "Guardianes") return "Guardianes Celestiales";
-  if (tipo === "Saber") return "Sabiduría del Mar y del Cielo";
-  if (tipo === "Desfile") return "Desfile de los Sueños";
-  if (tipo === "Dominador") return "Venganza del Dominador";
-  if (tipo === "Aura") return "Aura Estelar";
-  return tipo;
-}
-
-function poblarSelects() {
-  let sel = document.getElementById('expansion');
-  sel.innerHTML = "";
-  Object.keys(OPCIONES).forEach(t => {
-    let o = document.createElement('option');
-    o.value = t; o.textContent = esc(t);
-    sel.appendChild(o);
-  });
-  cambioCriterio();
-  generarInputsFaltantes();
-}
-
-function cambioExpansion() {
-  cambioCriterio();
-  generarInputsFaltantes();
-}
-
-function cambioCriterio() {
-  let tipo = document.getElementById('expansion').value;
-  let crit = document.getElementById('criterio');
-  crit.innerHTML = "";
-  let [a, b] = OPCIONES[tipo];
-  let o1 = document.createElement('option');
-  o1.value = a; o1.textContent = "Colección Completa (" + a + " cartas)";
-  crit.appendChild(o1);
-  let o2 = document.createElement('option');
-  o2.value = b; o2.textContent = "Toda 100% (" + b + " cartas)";
-  crit.appendChild(o2);
-}
-
-function generarInputsFaltantes() {
-  let tipo = document.getElementById('expansion').value;
-  let tenidas = parseInt(document.getElementById('cantidadTenidas').value || 0);
-  let criterio = parseInt(document.getElementById('criterio').value || OPCIONES[tipo][0]);
-  let cont = document.getElementById('inputsFaltantes');
-  cont.innerHTML = "";
-  // Usar total real por rareza si existe, si no usar pool
-  let conteos = {};
-  if (TOTAL_POR_RAREZA[tipo]) {
-    conteos = TOTAL_POR_RAREZA[tipo];
-  } else {
-    EXP[tipo].pool.forEach(id => {
-      let r = id.split('#')[0];
-      conteos[r] = (conteos[r] || 0) + 1;
-    });
-  }
-  let orden = Object.keys(conteos);
-  // Para caso cero: repartir criterio entre rarezas en orden
-  let restantes = criterio;
-  orden.forEach(r => {
-    let totalRareza = conteos[r];
-    let falta = 0;
-    if (tenidas === 0) {
-      falta = Math.min(totalRareza, Math.max(0, restantes));
-      restantes -= falta;
+function generarInputsFaltantes(){
+  let totales=getTotalesParaInputs();
+  let orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
+  let rarezas=orden.filter(r=>totales[r]);
+  let html='<div class="grid">';
+  rarezas.forEach(r=>{
+    let valor=0;
+    if(tab==="completa"){
+      if(nSeleccionado===OPCIONES[tipo].col[0]){ valor=(["♦","♦♦","♦♦♦","♦♦♦♦"].includes(r)?totales[r]:0); }
+      else { valor=totales[r]||0; }
+    } else if(tab==="diamantes"){
+      valor=(["♦","♦♦","♦♦♦","♦♦♦♦"].includes(r)?totales[r]:0);
     }
-    let div = document.createElement('div');
-    div.className = 'input-card';
-    div.innerHTML = '<b>' + r + '</b><div class="mini">Te faltan de ' + r + '</div><input type="number" class="fal" data-rareza="' + r + '" id="falta-' + r + '" value="' + falta + '" min="0" style="width:100%;padding:8px;border:1.5px solid #ccc;border-radius:10px">';
-    cont.appendChild(div);
+    html+='<div><label>'+r+' (total '+totales[r]+')</label><input type="number" class="fal" data-rareza="'+r+'" min="0" max="'+totales[r]+'" value="'+valor+'"></div>';
   });
-  validar();
+  html+='</div><div class="nota">Total faltante se calcula solo. Si pones Personalizado, tú pones los números.</div>';
+  contFaltantes.innerHTML=html;
 }
-
-function validar() {
-  let tipo = document.getElementById('expansion').value;
-  let tenidas = parseInt(document.getElementById('cantidadTenidas').value || 0);
-  let criterio = parseInt(document.getElementById('criterio').value || OPCIONES[tipo][0]);
-  let sumaFalta = 0;
-  document.querySelectorAll('.fal').forEach(i => sumaFalta += parseInt(i.value || 0));
-  let alerta = document.getElementById('alerta');
-  if (tenidas + sumaFalta !== criterio) {
-    alerta.classList.remove('hidden');
-    alerta.textContent = "⚠️ Oye bro, algo no cuadra: tienes " + tenidas + " + te faltan " + sumaFalta + " = " + (tenidas + sumaFalta) + " pero la colección es de " + criterio + ". Ajusta lo que te falta.";
-    return false;
-  } else {
-    alerta.classList.add('hidden');
-    return true;
-  }
-}
-
-function abrirSobrePorTipo(tipo) {
-  let e = EXP[tipo];
-  let cartas = [];
-  for (let i = 0; i < 3; i++) cartas.push(e.pool123[Math.floor(Math.random() * e.pool123.length)]);
-  cartas.push(e.pool4[Math.floor(Math.random() * e.pool4.length)]);
-  cartas.push(e.pool5[Math.floor(Math.random() * e.pool5.length)]);
+function renderFaltantes(){document.querySelectorAll("#tabsFaltantes .tab").forEach(t=>{t.classList.toggle("active",t.dataset.tab===tab);});generarInputsFaltantes();}
+document.querySelectorAll("#tabsFaltantes .tab").forEach(t=>t.onclick=()=>{tab=t.dataset.tab;renderFaltantes();});
+$("rngTienes").oninput=e=>{$("numTienes").value=e.target.value;$("valTienes").textContent=e.target.value;};
+$("numTienes").oninput=e=>{$("rngTienes").value=e.target.value;$("valTienes").textContent=e.target.value;};
+$("rngConf").oninput=e=>{$("valConf").textContent=e.target.value+"%";};
+$("rngSims").oninput=e=>{$("valSims").textContent=e.target.value;};
+function renderProb(){let h='<table><tr><th>Carta</th><th>Prob 1-3</th><th>Prob 4</th><th>Prob 5</th><th>God Pack</th></tr>';let e=EXP[tipo];let sum123=e.c123.reduce((a,[,c])=>a+c,0),sum4=e.c4.reduce((a,[,c])=>a+c,0),sum5=e.c5.reduce((a,[,c])=>a+c,0);let map={};e.c123.forEach(([r,c])=>map[r]={a:c/sum123*100,b:0,c:0});e.c4.forEach(([r,c])=>{if(!map[r])map[r]={a:0,b:0,c:0};map[r].b=c/sum4*100;});e.c5.forEach(([r,c])=>{if(!map[r])map[r]={a:0,b:0,c:0};map[r].c=c/sum5*100;});Object.keys(map).forEach(r=>{h+='<tr><td>'+r+'</td><td>'+map[r].a.toFixed(2)+'%</td><td>'+map[r].b.toFixed(2)+'%</td><td>'+map[r].c.toFixed(2)+'%</td><td>'+(e.god.r*100).toFixed(2)+'%</td></tr>';});h+='</table>';tablaProb.innerHTML=h;infoProb.textContent="Probabilidades por carta individual. Pool por sobre: "+EXP[tipo].pool.length+" cartas. Colección total: "+nSeleccionado+" cartas. K = "+getK(tipo)+".";}
+function mediana(a){let s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)];}
+function percentil(a,p){let s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length*p/100)];}
+function abrirSobrePorTipo(){
+  let e=EXP[tipo];let cartas=[];
+  const pick=arr=>{let tot=arr.reduce((a,[,c])=>a+c,0);let x=Math.random()*tot;for(let [r,c] of arr){x-=c;if(x<=0){let ids=e.pool.filter(p=>p.r===r);return ids[Math.floor(Math.random()*ids.length)].id;}}return e.pool[0].id;};
+  for(let i=0;i<3;i++)cartas.push(pick(e.c123));
+  cartas.push(pick(e.c4));cartas.push(pick(e.c5));
+  if(Math.random()<e.god.r){let gp=[];for(let i=0;i<5;i++){let ids=e.pool.filter(p=>p.r==="♦");if(ids.length)gp.push(ids[Math.floor(Math.random()*ids.length)].id);}return gp;}
   return cartas;
 }
-
-function mediana(arr) {
-  let s = [...arr].sort((a, b) => a - b);
-  let m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
-function percentil(arr, p) {
-  let s = [...arr].sort((a, b) => a - b);
-  return s[Math.min(s.length - 1, Math.floor(s.length * p / 100))];
-}
-
-let ultimosResultados = [];
-let ultimoTipo = "", ultimoCriterio = "";
-
-function simular() {
-  if (!validar()) return;
-  let tipo = document.getElementById('expansion').value;
-  let nSim = Math.min(1000, Math.max(1, parseInt(document.getElementById('nSim').value || 500)));
-  let criterio = parseInt(document.getElementById('criterio').value);
-  let faltantes = {};
-  document.querySelectorAll('.fal').forEach(i => faltantes[i.dataset.rareza] = parseInt(i.value || 0));
-  let totalFaltantes = Object.values(faltantes).reduce((a, b) => a + b, 0);
-
-  // Construir set objetivo: usar TOTAL_POR_RAREZA si existe, si no pool
-  let objetivo = new Set();
-  if (TOTAL_POR_RAREZA[tipo]) {
-    // Repartir totalFaltantes en orden de TOTAL_POR_RAREZA
-    let restantes = totalFaltantes;
-    for (let r of Object.keys(TOTAL_POR_RAREZA[tipo])) {
-      let need = Math.min(TOTAL_POR_RAREZA[tipo][r], Math.max(0, restantes));
-      for (let i = 0; i < need; i++) objetivo.add(r + "#" + (i + 1));
-      restantes -= need;
-      if (restantes <= 0) break;
-    }
+async function simular(){
+  let tienes=parseInt($("numTienes").value)||0;
+  let repetidas=parseInt($("numRepetidas").value)||0;
+  let bench=parseInt($("numBench").value)||0;
+  let casoCero=$("chkCero").checked;
+  let conf=parseInt($("rngConf").value)||90;
+  let sims=parseInt($("rngSims").value)||1000;
+  let n=nSeleccionado;
+  let faltantes={};
+  if(casoCero){
+    // Caso cero: faltan TODAS las de la colección total, no solo las de un sobre
+    let totales=getTotalesParaInputs();
+    let orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
+    let restante=n;
+    orden.forEach(r=>{
+      if(restante<=0||!totales[r]) return;
+      let tomar=Math.min(totales[r],restante);
+      if(tomar>0) faltantes[r]=tomar;
+      restante-=tomar;
+    });
+    tienes=0;
   } else {
-    EXP[tipo].pool.slice(0, totalFaltantes).forEach(id => objetivo.add(id));
+    document.querySelectorAll(".fal").forEach(inp=>{let v=parseInt(inp.value)||0;if(v>0)faltantes[inp.dataset.rareza]=v;});
   }
-
-  let resultados = [], repetidasTot = [], benchTot = [];
-  for (let s = 0; s < nSim; s++) {
-    let conseguidas = new Set(), sobres = 0, repetidas = 0;
-    while (conseguidas.size < objetivo.size) {
+  let totalFaltantes=Object.values(faltantes).reduce((a,b)=>a+b,0);
+  if(totalFaltantes===0){$("res").innerHTML='<div class="error">Pon al menos 1 carta faltante.</div>';return;}
+  if(tienes+totalFaltantes!==n){$("res").innerHTML='<div class="error">Algo no cuadra: tienes '+tienes+' + te faltan '+totalFaltantes+' = '+(tienes+totalFaltantes)+' pero la colección es de '+n+'. Ajusta lo que te falta.</div>';return;}
+  if(tienes<0||repetidas<0||bench<0){$("res").innerHTML='<div class="error">Los números no pueden ser negativos.</div>';return;}
+  let btn=$("btnCalcular");btn.disabled=true;btn.textContent="SIMULANDO...";
+  $("res").innerHTML='<div class="info">Simulando '+sims+' veces... K = '+getK(tipo)+'</div><div class="progress"><div id="bar"></div></div>';
+  await new Promise(r=>setTimeout(r,50));
+  let resultados=[];let totalRepetidasSim=0;
+  for(let s=0;s<sims;s++){
+    let setFalt=new Set();
+    // Construir set de faltantes con IDs del pool total
+    // Para Genes/Pugna/etc usamos TOTAL_POR_RAREZA, por eso generamos IDs virtuales
+    let faltSet=new Set();
+    Object.entries(faltantes).forEach(([r,c])=>{for(let i=0;i<c;i++)faltSet.add(r+"-FALT-"+i);});
+    let sobres=0;let rep=0;let faltRest=new Set(faltSet);
+    while(faltRest.size>0){
       sobres++;
-      let cartas = abrirSobrePorTipo(tipo);
-      cartas.forEach(c => {
-        if (objetivo.has(c)) {
-          if (conseguidas.has(c)) repetidas++;
-          else conseguidas.add(c);
+      let cartas=abrirSobrePorTipo();
+      // En esta versión simplificada, cada carta del sobre puede cubrir una faltante de su rareza
+      // Se mapea por rareza para que el pool de 178 por sobre pueda cubrir el total de 226
+      cartas.forEach(id=>{
+        let r=id.split("-")[0];
+        // Buscar una faltante de esa rareza
+        for(let f of faltRest){
+          if(f.startsWith(r+"-FALT-")){faltRest.delete(f);break;}
         }
       });
-      if (sobres > 20000) break;
+      // Seguridad para no loop infinito
+      if(sobres>5000) break;
+      if(s%200===0){let bar=$("bar");if(bar)bar.style.width=Math.round(s/sims*100)+"%";}
     }
-    resultados.push(sobres);
-    repetidasTot.push(repetidas);
-    benchTot.push(Math.ceil(sobres / 10));
+    resultados.push(sobres);totalRepetidasSim+=rep;
+    if(s%200===0)await new Promise(r=>setTimeout(r,0));
   }
-  ultimosResultados = resultados;
-  ultimoTipo = tipo; ultimoCriterio = criterio;
-
-  // Multiplicar por K al final
-  const k = getK(tipo);
-  const med = resultados.reduce((a, b) => a + b, 0) / resultados.length * k;
-  const medn = mediana(resultados) * k, p90 = percentil(resultados, 90) * k, max = Math.max(...resultados) * k;
-  const repMed = repetidasTot.reduce((a, b) => a + b, 0) / repetidasTot.length;
-  const benchMed = benchTot.reduce((a, b) => a + b, 0) / benchTot.length * k;
-
-  document.getElementById('resultado').classList.remove('hidden');
-  document.getElementById('resExpansion').textContent = esc(tipo);
-  document.getElementById('resCriterio').textContent = criterio + " cartas";
-  document.getElementById('resSims').textContent = nSim + " simulaciones" + (k > 1 ? " • K=" + k : "");
-  document.getElementById('resMedia').textContent = "En promedio: " + Math.round(med) + " sobres";
-  document.getElementById('resDetalle').textContent = "Te faltan " + totalFaltantes + " cartas. En promedio necesitas " + Math.round(med) + " sobres (" + Math.round(med / 10) + " paquetes de 10).";
-  document.getElementById('resMediana').textContent = Math.round(medn);
-  document.getElementById('resP90').textContent = Math.round(p90);
-  document.getElementById('resMax').textContent = Math.round(max);
-  document.getElementById('resRep').textContent = Math.round(repMed);
-  document.getElementById('resBench').textContent = Math.round(benchMed);
-  dibujarHistograma(resultados.map(x => x * k));
-  let tabla = document.getElementById('tablaTop');
-  tabla.innerHTML = "<tr><th>Simulación</th><th>Sobres</th></tr>" + resultados.slice(0, 10).map((v, i) => "<tr><td>#" + (i + 1) + "</td><td>" + Math.round(v * k) + "</td></tr>").join("");
-  document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+  // --- CAMBIO K: multiplicar resultado final por K ---
+  let k=getK(tipo);
+  let med=resultados.reduce((a,b)=>a+b,0)/resultados.length*k;
+  let medn=mediana(resultados)*k, p90=percentil(resultados,conf)*k, max=Math.max(...resultados)*k;
+  let benchRest=0;
+  if($("chkBench").checked){benchRest=bench;med=Math.max(0,med-bench);medn=Math.max(0,medn-bench);p90=Math.max(0,p90-bench);max=Math.max(0,max-bench);}
+  let costoMed=Math.ceil(med/10)*90;
+  $("res").innerHTML='<div class="big">Necesitas ~ '+Math.round(med)+' sobres (promedio)</div><div class="cards"><div class="card">Mediana<br><b>'+Math.round(medn)+'</b><br>sobres</div><div class="card">Confianza '+conf+'%<br><b>'+Math.round(p90)+'</b><br>sobres</div><div class="card">Peor caso<br><b>'+Math.round(max)+'</b><br>sobres</div><div class="card">Costo aprox<br><b>'+costoMed+'</b><br>Poké Oro</div></div><div class="info">Simulaciones: '+sims+' | Faltantes: '+totalFaltantes+' | Tienes: '+tienes+' | Repetidas: '+repetidas+' | Bench restado: '+benchRest+' | K = '+k+' tipos de sobre | Colección: '+n+' cartas<br>Si abres 1 sobre diario, tardarías ~ '+Math.round(med/30)+' meses. Con pase premium (2/día): ~ '+Math.round(med/60)+' meses.</div>';
+  btn.disabled=false;btn.textContent="CALCULAR SOBRES";
 }
-
-function dibujarHistograma(datos) {
-  let cv = document.getElementById('grafico');
-  let ctx = cv.getContext('2d');
-  cv.width = cv.clientWidth; cv.height = 220;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  let min = Math.min(...datos), max = Math.max(...datos);
-  let bins = 20, rango = (max - min) || 1, cuentas = new Array(bins).fill(0);
-  datos.forEach(v => { let idx = Math.min(bins - 1, Math.floor((v - min) / rango * bins)); cuentas[idx]++; });
-  let maxC = Math.max(...cuentas);
-  cuentas.forEach((c, i) => {
-    let h = (c / maxC) * 160;
-    ctx.fillStyle = "#3B4CCA";
-    ctx.fillRect(i * (cv.width / bins) + 2, 200 - h, cv.width / bins - 4, h);
-  });
-  ctx.fillStyle = "#333"; ctx.font = "12px Arial";
-  ctx.fillText(min, 4, 216); ctx.fillText(max, cv.width - 40, 216);
-}
-
-function descargarCSV() {
-  let csv = "simulacion,sobres\n" + ultimosResultados.map((v, i) => (i + 1) + "," + Math.round(v * getK(ultimoTipo))).join("\n");
-  let blob = new Blob([csv], { type: 'text/csv' });
-  let a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = "simulador_" + ultimoTipo + ".csv";
-  a.click();
-}
-
-function compartir() {
-  let txt = "Simulador Pokemon TCGP - " + esc(ultimoTipo) + " (" + ultimoCriterio + " cartas): en promedio necesito sobres. ¡Pruébalo!";
-  navigator.clipboard.writeText(txt).then(() => alert("Copiado ✅"));
-}
-
-function limpiar() {
-  document.getElementById('cantidadTenidas').value = 0;
-  generarInputsFaltantes();
-  document.getElementById('resultado').classList.add('hidden');
-}
-
-function mostrarVista(v) {
-  document.getElementById('vistaSim').classList.toggle('hidden', v !== 'sim');
-  document.getElementById('vistaComo').classList.toggle('hidden', v !== 'como');
-}
-
-poblarSelects();
+$("btnCalcular").onclick=simular;
+renderExps();renderColeccion();renderFaltantes();renderProb();
 </script>
 
-<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position: fixed; bottom: 20px; right: 20px; background: #FF5E5B; color: white; padding: 12px 18px; border-radius: 999px; font-weight: bold; text-decoration: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); z-index: 9999;">☕ Apóyame en Ko-fi</a>
+<!-- Botón Ko-fi - COMPLETO -->
+<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:20px;right:20px;background-color:#FF5E5B;color:white;padding:12px 18px;border-radius:25px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;gap:8px;">☕ Apóyame en Ko-fi</a>
 
 </body>
 </html>
