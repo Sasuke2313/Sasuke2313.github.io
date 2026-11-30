@@ -5,269 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simulador Montecarlo Pokemon TCGP - Christian Lagunes</title>
 <style>
-  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");margin:0;padding:20px;color:#333}
-  .container{max-width:1000px;margin:0 auto;background:white;padding:20px;border-radius:15px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
-  h1{text-align:center;color:#2a75bb;margin-bottom:5px}
-  h1 span{color:#ffcb05;-webkit-text-stroke:1px #2a75bb}
-  .sub{text-align:center;color:#666;margin-bottom:20px}
-  .selector{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}
-  .btn-exp{padding:10px 15px;border:2px solid #ddd;border-radius:20px;background:white;cursor:pointer;font-weight:bold}
-  .btn-exp.active{background:#2a75bb;color:white;border-color:#2a75bb}
-  .panel{background:#f9f9f9;padding:15px;border-radius:10px;margin-bottom:15px}
-  .panel h3{margin-top:0;color:#2a75bb;border-bottom:2px solid #ffcb05;padding-bottom:5px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-  .grid label{font-size:13px;font-weight:bold}
-  .grid input{width:100%;padding:8px;border:1px solid #ddd;border-radius:5px;box-sizing:border-box}
-  .slider-row{display:flex;align-items:center;gap:10px;margin:10px 0}
-  .slider-row input[type=range]{flex:1}
-  .slider-row span{font-weight:bold;min-width:50px;text-align:center}
-  .btn-calc{background:#ff0000;color:white;border:none;padding:15px 30px;font-size:18px;border-radius:10px;cursor:pointer;width:100%;font-weight:bold;margin-top:10px}
-  .btn-calc:hover{background:#cc0000}
-  .btn-calc:disabled{background:#ccc;cursor:not-allowed}
-  #res{margin-top:20px}
-  .big{font-size:22px;font-weight:bold;text-align:center;background:#e8f5e9;padding:15px;border-radius:10px}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
-  .card{background:#f0f8ff;padding:12px;border-radius:8px;text-align:center}
-  .card b{font-size:20px;color:#2a75bb}
-  .progress{height:20px;background:#eee;border-radius:10px;overflow:hidden;margin:10px 0}
-  .progress div{height:100%;background:#4caf50;width:0%;transition:width .2s}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
-  th,td{padding:8px;border:1px solid #ddd;text-align:center}
-  th{background:#2a75bb;color:white}
-  .info{font-size:13px;color:#666;background:#fffde7;padding:10px;border-radius:5px;margin-top:10px}
-  .warn{font-size:13px;color:#856404;background:#fff3cd;padding:10px;border-radius:5px;margin-top:10px;border:1px solid #ffe69c}
-  .error{font-size:13px;color:#721c24;background:#f8d7da;padding:10px;border-radius:5px;margin-top:10px;border:1px solid #f5c6cb}
-  .tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
-  .tab{padding:8px 14px;border:1px solid #ddd;border-radius:20px;background:#eee;cursor:pointer;font-size:13px}
-  .tab.active{background:#2a75bb;color:#fff;border-color:#2a75bb}
-  .coleccion-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .coleccion-box button{padding:10px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:bold}
-  .coleccion-box button.active{background:#2a75bb;color:#fff;border-color:#2a75bb}
-  .nota{font-size:12px;color:#666;margin-top:6px}
-  #contFaltantes{margin-top:10px}
-  #contFaltantes .grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
-  #contFaltantes label{font-size:12px}
-  .autor{text-align:center;font-size:13px;color:#888;margin-top:20px}
-  .autor a{color:#2a75bb;text-decoration:none;font-weight:bold}
-  .autor a:hover{text-decoration:underline}
+  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='26' fill='none' stroke='%23D32F2F' stroke-width='4'/%3E%3Cline x1='34' y1='60' x2='86' y2='60' stroke='%23D32F2F' stroke-width='4'/%3E%3Ccircle cx='60' cy='60' r='8' fill='%23D32F2F'/%3E%3C/svg%3E");background-size:120px 120px;color:#222;text-align:center;padding:20px}
+  h1{font-size:24px;color:#2a75bb;text-shadow:2px 2px 0 #ffcb05,-1px -1px 0 #fff;margin-bottom:5px}
+  .autor{font-size:13px;color:#555;margin-bottom:18px}
+  #app{background:#fff;border:4px solid #2a75bb;border-radius:16px;max-width:700px;margin:0 auto;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .titulo{font-size:19px;color:#2a75bb;margin-top:0}
+  .seccion{text-align:left;background:#FFF3CD;border:1px solid #FFE082;border-radius:10px;padding:14px;margin-bottom:16px}
+  .seccion b{color:#2a75bb}
+  .seccion label{display:block;font-size:13px;margin:6px 0 2px;color:#444}
+  .seccion input,.seccion select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+  .rareza-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn-principal{background:#2a75bb;color:#fff;border:none;width:100%;padding:15px;font-size:18px;font-weight:bold;border-radius:12px;cursor:pointer}
+  .btn-principal:hover{background:#1e5a92}
+  .btn-secundario{background:#2a75bb;color:#fff;border:none;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:15px;width:100%}
+  .resultado{margin-top:16px;text-align:left;background:#E3F2FD;border:1px solid #90CAF9;border-radius:12px;padding:16px;display:none}
+  .resultado .num{font-size:22px;color:#d32f2f;font-weight:bold}
+  .mini{font-size:12px;color:#666;line-height:1.5}
+  .nota{font-size:12px;color:#555;line-height:1.5;margin-top:8px}
+  .cafe{text-align:center;margin-top:14px}
+  .cafe a{display:inline-block;background:#FFDD00;color:#000;font-weight:bold;padding:10px 18px;border-radius:999px;text-decoration:none;border:2px solid #000}
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>Simulador <span>Montecarlo</span> Pokemon TCGP</h1>
-  <p class="sub">¿Cuántos sobres necesitas abrir para completar tu colección?</p>
-
-  <div class="selector" id="selExp"></div>
-
-  <div class="panel">
-    <h3>1. ¿Cuántas cartas diferentes tienes?</h3>
-    <div class="coleccion-box" id="boxColeccion"></div>
-    <div class="nota" id="notaColeccion"></div>
-    <div class="slider-row"><span>Cartas:</span><input type="range" id="rngTienes" min="0" max="285" value="0"><span id="valTienes">0</span></div>
-    <div class="grid">
-      <div><label>Completas (1-3★) / Solo ♦ (1-4♦)</label><input type="number" id="numTienes" min="0" value="0"></div>
-      <div><label>Repetidas (para intercambio)</label><input type="number" id="numRepetidas" min="0" value="0"></div>
-      <div><label>Bench (sobres guardados)</label><input type="number" id="numBench" min="0" value="0"></div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>2. ¿Qué rareza te falta?</h3>
-    <div class="tabs" id="tabsFaltantes">
-      <button class="tab active" data-tab="completa">Colección Completa</button>
-      <button class="tab" data-tab="diamantes">Solo ♦</button>
-      <button class="tab" data-tab="personalizado">Personalizado</button>
-    </div>
-    <div id="contFaltantes"></div>
-    <div class="warn" id="warnFaltantes" style="display:none"></div>
-  </div>
-
-  <div class="panel">
-    <h3>3. Configuración</h3>
-    <div class="slider-row"><span>Confianza:</span><input type="range" id="rngConf" min="50" max="99" value="90"><span id="valConf">90%</span></div>
-    <div class="slider-row"><span>Simulaciones:</span><input type="range" id="rngSims" min="100" max="5000" step="100" value="1000"><span id="valSims">1000</span></div>
-    <div class="slider-row"><label><input type="checkbox" id="chkBench" checked> Restar Bench al resultado</label><label><input type="checkbox" id="chkCero" checked> Empezar desde cero</label></div>
-  </div>
-
-  <button class="btn-calc" id="btnCalcular">CALCULAR SOBRES</button>
-  <div id="res"></div>
-
-  <div class="panel">
-    <h3>Referencia de probabilidades</h3>
-    <div id="tablaProb"></div>
-    <div class="info" id="infoProb"></div>
-  </div>
-
-  <p class="autor">Hecho por <a href="https://www.instagram.com/chrislc2313/" target="_blank">Christian Lagunes</a> - Basado en datos oficiales de Pokemon TCG Pocket</p>
+<h1>🎮 Simulador Montecarlo Pokemon TCG Pocket</h1>
+<div class="autor">by Christian Lagunes</div>
+<div id="app">
+<h2 class="titulo">📊 Tus datos</h2>
+<div class="seccion">
+<b>1. Elige la expansión</b>
+<label>Expansión:</label>
+<select id="tipo" onchange="generarInputsFaltantes()"></select>
+<div id="infoTipo" class="mini"></div>
+<label>Sobres abiertos (estimado):</label>
+<input type="number" id="sobresAbiertos" value="0">
+<label>¿Qué colección quieres completar?</label>
+<select id="modo"><option value="completa">Colección completa</option><option value="diamantes">Solo diamantes</option></select>
 </div>
-
+<div class="seccion">
+<b>2. ¿Cuántas te faltan?</b>
+<div class="mini" id="infoFaltantes"></div>
+<div id="inputsFaltantes" class="rareza-grid"></div>
+<div class="mini">💡 Si pones todo en 0 = caso cero, la simulación empieza sin cartas.</div>
+</div>
+<div class="seccion">
+<b>3. Configuración de simulación</b>
+<label>¿Cuántas simulaciones?</label>
+<input type="number" id="sims" value="1000">
+<label>Límite de sobres por simulación:</label>
+<input type="number" id="maxSobres" value="5000">
+<div class="nota">Se hacen muchas simulaciones y se saca promedio, mediana, percentil 90 y máximo.</div>
+</div>
+<button class="btn-principal" onclick="simular()">🚀 CALCULAR CUÁNTOS SOBRES ME FALTAN</button>
+<div id="resultado" class="resultado"></div>
+<div id="extras" style="margin-top:16px;display:none" class="seccion">
+<b>📦 Tus sobres abiertos</b>
+<div id="listaSobres" class="mini"></div>
+<button class="btn-secundario" onclick="agregarSobre()">+ Agregar 1 sobre</button>
+</div>
+<div class="cafe"><a href="https://buymeacoffee.com/christianlagunes" target="_blank" rel="noopener">☕ Invítame un café</a></div>
+<div class="nota">Simulador con fines educativos. Los resultados son estimaciones estadísticas, no garantías.</div>
+</div>
 <script>
-const OPCIONES={
-  "Genes":{t:"Genes Formidables",col:[226,285],n:[226,285],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333]]},
-  "Isla":{t:"La Isla Singular",col:[68,86],n:[68,86],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
-  "Pugna":{t:"Pugna Espacio Temporal",col:[155,205],n:[155,205],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333]]},
-  "Luz":{t:"Luz Triunfal",col:[75,96],n:[75,96],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
-  "Guardianes":{t:"Guardianes Celestiales",col:[161,241],n:[161,241],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
-  "Saber":{t:"Saber Marino y Celeste",col:[155,233],n:[155,233],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
-  "Festival":{t:"Festival Brillante",col:[32,111],n:[32,111],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
-  "Dominador":{t:"Dominador del Cielo y la Tierra",col:[45,155],n:[45,155],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
-  "Aura":{t:"Aura del Destino",col:[27,72],n:[27,72],prob:[["♦",60],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",10],["★★",2.5],["★★★",0.5],["👑",0.333],["✨",10],["✨✨",2.5],["👑",0.333]]},
-  "Desfile":{t:"Desfile Sideral",col:[37,62],n:[37,62],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]},
-  "Aero":{t:"Aero Sideral",col:[37,62],n:[37,62],prob:[["♦",40],["♦♦",20],["♦♦♦",5],["♦♦♦♦",1.666],["★",25],["★★",6.666],["★★★",1.666],["👑",0]]}
+const OPCIONES=[
+["Genes","Genes Formidables",285,226],
+["Pugna","Pugna Espacio Temporal",205,154],
+["Desfile","Desfile Brillante",110,68],
+["Dominador","Dominador de lo Celestial",100,61],
+["Guardianes","Guardianes Celestiales",238,175],
+["Aura","Aura de la Catástrofe",100,68],
+["Saber","Saber Marino y Celestial",238,175],
+["Festival","Festival Brillante",83,56],
+["Duelo","Duelo de Ensueño",103,68],
+["Sombra","Noche Sombra",126,87],
+["Cumbre","Cumbre de Ensueño",111,77],
+["Hielo","Hielo y Fuego",100,69],
+["Festival2","Festival Brillante 2",85,55],
+["Mega","Mega Ascensión",109,67],
+["Mega2","Mega Ascensión 2",88,55]
+];
+const K={Genes:3,Pugna:2,Guardianes:2,Saber:2};
+function getK(tipo){return K[tipo]||1;}
+const PROB={
+Genes:[3,72,23,2,0,0,0,0],
+Pugna:[3,72,23,2,0,0,0,0],
+Desfile:[3,72,23,2,0,0,0,0],
+Dominador:[3,72,23,2,0,0,0,0],
+Guardianes:[3,62,31,2,1,1,0,0],
+Aura:[3,62,31,2,1,1,0,0],
+Saber:[3,62,31,2,1,1,0,0],
+Festival:[3,57,35,3,1,1,0,0],
+Duelo:[3,57,35,3,1,1,0,0],
+Sombra:[3,57,35,3,1,1,0,0],
+Cumbre:[3,57,35,3,1,1,0,0],
+Hielo:[3,57,35,3,1,1,0,0],
+Festival2:[3,57,35,3,1,1,0,0],
+Mega:[3,57,35,3,1,1,0,0],
+Mega2:[3,57,35,3,1,1,0,0]
 };
-
-// --- CAMBIO K: aquí se agrega ---
-const K = {
-  Genes: 3,
-  Pugna: 2,
-  Guardianes: 2,
-  Saber: 2
-};
-function getK(tipo){ return K[tipo] || 1; }
-
-// Total REAL por rareza en toda la colección, no por sobre
-// Genes 226 = 102 + 67 + 42 + 15
-const TOTAL_POR_RAREZA = {
-  Genes: { "♦":102, "♦♦":67, "♦♦♦":42, "♦♦♦♦":15, "★":24, "★★":29, "★★★":3, "👑":3 },
-  Pugna: { "♦":67, "♦♦":54, "♦♦♦":24, "♦♦♦♦":10, "★":24, "★★":23, "★★★":1, "👑":2 },
-  Guardianes: { "♦":66, "♦♦":51, "♦♦♦":34, "♦♦♦♦":10, "★":24, "★★":24, "★★★":2, "✨":20, "✨✨":8, "👑":2 },
-  Saber: { "♦":67, "♦♦":54, "♦♦♦":24, "♦♦♦♦":10, "★":24, "★★":23, "★★★":1, "✨":20, "✨✨":8, "👑":2 }
-};
-// --- FIN CAMBIO K ---
-
 const EXP={
-  Genes:{c123:[["♦",102]],c4:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],c5:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],god:{r:0.016,c:10}},
-  Isla:{c123:[["♦",32],["♦♦",28],["♦♦♦",4],["♦♦♦♦",4]],c4:[["★",11],["★★",6],["★★★",1]],c5:[["★",11],["★★",6],["★★★",1]],god:{r:0.016,c:10}},
-  Pugna:{c123:[["♦",67]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["👑",2]],god:{r:0.016,c:10}},
-  Luz:{c123:[["♦",31],["♦♦",33],["♦♦♦",10],["♦♦♦♦",1]],c4:[["★",17],["★★",4]],c5:[["★",17],["★★",4]],god:{r:0.016,c:10}},
-  Guardianes:{c123:[["♦",66]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],god:{r:0.016,c:10}},
-  Saber:{c123:[["♦",67]],c4:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],c5:[["♦♦",34],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",9],["★★★",1],["✨",10],["✨✨",3],["👑",2]],god:{r:0.016,c:10}},
-  Festival:{c123:[["♦",32]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
-  Dominador:{c123:[["♦",45]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
-  Aura:{c123:[["♦",27]],c4:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],c5:[["♦♦",22],["♦♦♦",9],["♦♦♦♦",9],["★",6],["★★",17],["★★★",1],["✨",10],["✨✨",4],["👑",1]],god:{r:0.016,c:10}},
-  Desfile:{c123:[["♦",17],["♦♦",13],["♦♦♦",4],["♦♦♦♦",3]],c4:[["★",13],["★★",10],["★★★",2]],c5:[["★",13],["★★",10],["★★★",2]],god:{r:0.016,c:10}},
-  Aero:{c123:[["♦",17],["♦♦",13],["♦♦♦",4],["♦♦♦♦",3]],c4:[["★",13],["★★",10],["★★★",2]],c5:[["★",13],["★★",10],["★★★",2]],god:{r:0.016,c:10}}
+Genes:{c123:[["♦",102]],c4:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]],c5:[["♦♦",35],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["👑",3]]},
+Pugna:{c123:[["♦",67]],c4:[["♦♦",32],["♦♦♦",14],["♦♦♦♦",5],["★",9],["★★",10],["★★★",1],["👑",2]],c5:[["♦♦",32],["♦♦♦",14],["♦♦♦♦",5],["★",9],["★★",10],["★★★",1],["👑",2]]},
+Desfile:{c123:[["♦",36]],c4:[["♦♦",16],["♦♦♦",4],["♦♦♦♦",1],["★",8],["★★",8],["★★★",0],["👑",1]],c5:[["♦♦",16],["♦♦♦",4],["♦♦♦♦",1],["★",8],["★★",8],["★★★",0],["👑",1]]},
+Dominador:{c123:[["♦",31]],c4:[["♦♦",12],["♦♦♦",6],["♦♦♦♦",4],["★",4],["★★",4],["★★★",0],["👑",1]],c5:[["♦♦",12],["♦♦♦",6],["♦♦♦♦",4],["★",4],["★★",4],["★★★",0],["👑",1]]},
+Guardianes:{c123:[["♦",66]],c4:[["♦♦",28],["♦♦♦",16],["♦♦♦♦",4],["★",7],["★★",10],["★★★",1],["✨",7],["✨✨",2],["👑",1]],c5:[["♦♦",28],["♦♦♦",16],["♦♦♦♦",4],["★",7],["★★",10],["★★★",1],["✨",7],["✨✨",2],["👑",1]]},
+Aura:{c123:[["♦",37]],c4:[["♦♦",14],["♦♦♦",6],["♦♦♦♦",2],["★",5],["★★",5],["★★★",0],["✨",5],["✨✨",2],["👑",1]],c5:[["♦♦",14],["♦♦♦",6],["♦♦♦♦",2],["★",5],["★★",5],["★★★",0],["✨",5],["✨✨",2],["👑",1]]},
+Saber:{c123:[["♦",67]],c4:[["♦♦",31],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["✨",8],["✨✨",3],["👑",1]],c5:[["♦♦",31],["♦♦♦",14],["♦♦♦♦",5],["★",8],["★★",10],["★★★",1],["✨",8],["✨✨",3],["👑",1]]},
+Festival:{c123:[["♦",27]],c4:[["♦♦",14],["♦♦♦",4],["♦♦♦♦",2],["★",6],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]],c5:[["♦♦",14],["♦♦♦",4],["♦♦♦♦",2],["★",6],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]]},
+Duelo:{c123:[["♦",33]],c4:[["♦♦",15],["♦♦♦",6],["♦♦♦♦",3],["★",7],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]],c5:[["♦♦",15],["♦♦♦",6],["♦♦♦♦",3],["★",7],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]]},
+Sombra:{c123:[["♦",42]],c4:[["♦♦",20],["♦♦♦",8],["♦♦♦♦",4],["★",7],["★★",6],["★★★",0],["✨",4],["✨✨",1],["👑",1]],c5:[["♦♦",20],["♦♦♦",8],["♦♦♦♦",4],["★",7],["★★",6],["★★★",0],["✨",4],["✨✨",1],["👑",1]]},
+Cumbre:{c123:[["♦",34]],c4:[["♦♦",18],["♦♦♦",7],["♦♦♦♦",4],["★",7],["★★",7],["★★★",0],["✨",3],["✨✨",1],["👑",1]],c5:[["♦♦",18],["♦♦♦",7],["♦♦♦♦",4],["★",7],["★★",7],["★★★",0],["✨",3],["✨✨",1],["👑",1]]},
+Hielo:{c123:[["♦",35]],c4:[["♦♦",14],["♦♦♦",5],["♦♦♦♦",3],["★",5],["★★",5],["★★★",0],["✨",5],["✨✨",2],["👑",1]],c5:[["♦♦",14],["♦♦♦",5],["♦♦♦♦",3],["★",5],["★★",5],["★★★",0],["✨",5],["✨✨",2],["👑",1]]},
+Festival2:{c123:[["♦",23]],c4:[["♦♦",14],["♦♦♦",6],["♦♦♦♦",2],["★",6],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]],c5:[["♦♦",14],["♦♦♦",6],["♦♦♦♦",2],["★",6],["★★",5],["★★★",0],["✨",3],["✨✨",1],["👑",1]]},
+Mega:{c123:[["♦",32]],c4:[["♦♦",15],["♦♦♦",7],["♦♦♦♦",3],["★",6],["★★",6],["★★★",0],["✨",4],["✨✨",1],["👑",1]],c5:[["♦♦",15],["♦♦♦",7],["♦♦♦♦",3],["★",6],["★★",6],["★★★",0],["✨",4],["✨✨",1],["👑",1]]},
+Mega2:{c123:[["♦",25]],c4:[["♦♦",13],["♦♦♦",6],["♦♦♦♦",2],["★",5],["★★",5],["★★★",0],["✨",4],["✨✨",1],["👑",1]],c5:[["♦♦",13],["♦♦♦",6],["♦♦♦♦",2],["★",5],["★★",5],["★★★",0],["✨",4],["✨✨",1],["👑",1]]}
 };
-Object.keys(EXP).forEach(k=>{let seen=new Set(),pool=[];["c123","c4","c5"].forEach(s=>{EXP[k][s].forEach(([r,c])=>{for(let i=0;i<c;i++){let id=r+"-"+(i+1);if(!seen.has(id)){seen.add(id);pool.push({id,r});}}});});EXP[k].pool=pool;});
-let tipo="Genes",tab="completa",nSeleccionado=226;
-const $=id=>document.getElementById(id);
-const selExp=$("selExp"),boxColeccion=$("boxColeccion"),notaColeccion=$("notaColeccion"),contFaltantes=$("contFaltantes"),warnFaltantes=$("warnFaltantes"),tablaProb=$("tablaProb"),infoProb=$("infoProb");
-function renderExps(){selExp.innerHTML="";Object.keys(OPCIONES).forEach(k=>{let b=document.createElement("button");b.className="btn-exp"+(k===tipo?" active":"");b.textContent=OPCIONES[k].t;b.onclick=()=>{tipo=k;renderExps();renderColeccion();renderFaltantes();renderProb();};selExp.appendChild(b);});}
-function renderColeccion(){boxColeccion.innerHTML="";OPCIONES[tipo].col.forEach((v,i)=>{let b=document.createElement("button");b.textContent=i===0?"Colección Completa: "+v:"Toda 100%: "+v;b.className=(nSeleccionado===v?"active":"");b.onclick=()=>{nSeleccionado=v;$("rngTienes").value=v;$("numTienes").value=v;$("valTienes").textContent=v;renderColeccion();renderFaltantes();};boxColeccion.appendChild(b);});notaColeccion.textContent="Expansión: "+OPCIONES[tipo].t+" | K = "+getK(tipo)+" tipos de sobre";$("rngTienes").max=Math.max(...OPCIONES[tipo].n);}
-function contarPool(){let c={};EXP[tipo].pool.forEach(x=>c[x.r]=(c[x.r]||0)+1);return c;}
-function getTotalesParaInputs(){
-  if(TOTAL_POR_RAREZA[tipo]) return TOTAL_POR_RAREZA[tipo];
-  return contarPool();
+const sel=document.getElementById("tipo");
+OPCIONES.forEach(o=>{let op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+function poolPorRareza(tipo){
+  let res={};let e=EXP[tipo];
+  e.c123.forEach(([r,c])=>res[r]=(res[r]||0)+c);
+  e.c4.forEach(([r,c])=>res[r]=(res[r]||0)+c);
+  return res;
 }
 function generarInputsFaltantes(){
-  let totales=getTotalesParaInputs();
-  let orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
-  let rarezas=orden.filter(r=>totales[r]);
-  let html='<div class="grid">';
-  rarezas.forEach(r=>{
-    let valor=0;
-    if(tab==="completa"){
-      if(nSeleccionado===OPCIONES[tipo].col[0]){ valor=(["♦","♦♦","♦♦♦","♦♦♦♦"].includes(r)?totales[r]:0); }
-      else { valor=totales[r]||0; }
-    } else if(tab==="diamantes"){
-      valor=(["♦","♦♦","♦♦♦","♦♦♦♦"].includes(r)?totales[r]:0);
-    }
-    html+='<div><label>'+r+' (total '+totales[r]+')</label><input type="number" class="fal" data-rareza="'+r+'" min="0" max="'+totales[r]+'" value="'+valor+'"></div>';
+  let tipo=sel.value;let info=OPCIONES.find(o=>o[0]==tipo);
+  document.getElementById("infoTipo").textContent="Colección total: "+info[2]+" cartas. Diamantes: "+info[3]+".";
+  let counts=poolPorRareza(tipo);let cont=document.getElementById("inputsFaltantes");cont.innerHTML="";
+  let modo=document.getElementById("modo").value;
+  let total=0;
+  Object.keys(counts).forEach(r=>{
+    if(modo==="diamantes"&&!r.includes("♦"))return;
+    total+=counts[r];
+    let div=document.createElement("div");div.innerHTML="<label>"+r+" (hay "+counts[r]+")</label><input type='number' id='falta_"+r+"' value='0'>";
+    cont.appendChild(div);
   });
-  html+='</div><div class="nota">Total faltante se calcula solo. Si pones Personalizado, tú pones los números.</div>';
-  contFaltantes.innerHTML=html;
+  document.getElementById("infoFaltantes").textContent="Si quieres solo diamantes, ignora las estrellas. El total de diamantes es "+info[3]+".";
 }
-function renderFaltantes(){document.querySelectorAll("#tabsFaltantes .tab").forEach(t=>{t.classList.toggle("active",t.dataset.tab===tab);});generarInputsFaltantes();}
-document.querySelectorAll("#tabsFaltantes .tab").forEach(t=>t.onclick=()=>{tab=t.dataset.tab;renderFaltantes();});
-$("rngTienes").oninput=e=>{$("numTienes").value=e.target.value;$("valTienes").textContent=e.target.value;};
-$("numTienes").oninput=e=>{$("rngTienes").value=e.target.value;$("valTienes").textContent=e.target.value;};
-$("rngConf").oninput=e=>{$("valConf").textContent=e.target.value+"%";};
-$("rngSims").oninput=e=>{$("valSims").textContent=e.target.value;};
-function renderProb(){let h='<table><tr><th>Carta</th><th>Prob 1-3</th><th>Prob 4</th><th>Prob 5</th><th>God Pack</th></tr>';let e=EXP[tipo];let sum123=e.c123.reduce((a,[,c])=>a+c,0),sum4=e.c4.reduce((a,[,c])=>a+c,0),sum5=e.c5.reduce((a,[,c])=>a+c,0);let map={};e.c123.forEach(([r,c])=>map[r]={a:c/sum123*100,b:0,c:0});e.c4.forEach(([r,c])=>{if(!map[r])map[r]={a:0,b:0,c:0};map[r].b=c/sum4*100;});e.c5.forEach(([r,c])=>{if(!map[r])map[r]={a:0,b:0,c:0};map[r].c=c/sum5*100;});Object.keys(map).forEach(r=>{h+='<tr><td>'+r+'</td><td>'+map[r].a.toFixed(2)+'%</td><td>'+map[r].b.toFixed(2)+'%</td><td>'+map[r].c.toFixed(2)+'%</td><td>'+(e.god.r*100).toFixed(2)+'%</td></tr>';});h+='</table>';tablaProb.innerHTML=h;infoProb.textContent="Probabilidades por carta individual. Pool por sobre: "+EXP[tipo].pool.length+" cartas. Colección total: "+nSeleccionado+" cartas. K = "+getK(tipo)+".";}
-function mediana(a){let s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)];}
-function percentil(a,p){let s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length*p/100)];}
-function abrirSobrePorTipo(){
-  let e=EXP[tipo];let cartas=[];
-  const pick=arr=>{let tot=arr.reduce((a,[,c])=>a+c,0);let x=Math.random()*tot;for(let [r,c] of arr){x-=c;if(x<=0){let ids=e.pool.filter(p=>p.r===r);return ids[Math.floor(Math.random()*ids.length)].id;}}return e.pool[0].id;};
-  for(let i=0;i<3;i++)cartas.push(pick(e.c123));
-  cartas.push(pick(e.c4));cartas.push(pick(e.c5));
-  if(Math.random()<e.god.r){let gp=[];for(let i=0;i<5;i++){let ids=e.pool.filter(p=>p.r==="♦");if(ids.length)gp.push(ids[Math.floor(Math.random()*ids.length)].id);}return gp;}
+function mediana(a){let b=[...a].sort((x,y)=>x-y);let m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function percentil(a,p){let b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length*p/100)]}
+function abrirSobrePorTipo(tipo,pool,totalColeccion){
+  let p=PROB[tipo];let r=Math.random()*100;let slot=0;let acc=0;
+  for(let i=0;i<p.length;i++){acc+=p[i];if(r<acc){slot=i;break}}
+  let cartas=[];let e=EXP[tipo];
+  for(let s=0;s<5;s++){
+    if(s<3){
+      let lista=[];e.c123.forEach(([rareza,cantidad])=>{for(let i=0;i<cantidad;i++)lista.push(rareza+"_"+i)});
+      cartas.push(lista[Math.floor(Math.random()*lista.length)]);
+    }else if(s===3){
+      let lista=[];e.c4.forEach(([rareza,cantidad])=>{for(let i=0;i<cantidad;i++)lista.push(rareza+"_"+i)});
+      cartas.push(lista[Math.floor(Math.random()*lista.length)]);
+    }else{
+      let lista=[];e.c5.forEach(([rareza,cantidad])=>{for(let i=0;i<cantidad;i++)lista.push(rareza+"_"+i)});
+      cartas.push(lista[Math.floor(Math.random()*lista.length)]);
+    }
+  }
   return cartas;
 }
-async function simular(){
-  let tienes=parseInt($("numTienes").value)||0;
-  let repetidas=parseInt($("numRepetidas").value)||0;
-  let bench=parseInt($("numBench").value)||0;
-  let casoCero=$("chkCero").checked;
-  let conf=parseInt($("rngConf").value)||90;
-  let sims=parseInt($("rngSims").value)||1000;
-  let n=nSeleccionado;
+function simular(){
+  let tipo=sel.value;let info=OPCIONES.find(o=>o[0]==tipo);
+  let modo=document.getElementById("modo").value;
+  let sims=parseInt(document.getElementById("sims").value)||1000;
+  let maxSobres=parseInt(document.getElementById("maxSobres").value)||5000;
+  let n=(modo==="diamantes"?info[3]:info[2]);
+  let counts=poolPorRareza(tipo);
   let faltantes={};
-  if(casoCero){
-    // Caso cero: faltan TODAS las de la colección total, no solo las de un sobre
-    let totales=getTotalesParaInputs();
-    let orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
-    let restante=n;
-    orden.forEach(r=>{
-      if(restante<=0||!totales[r]) return;
-      let tomar=Math.min(totales[r],restante);
-      if(tomar>0) faltantes[r]=tomar;
-      restante-=tomar;
-    });
-    tienes=0;
-  } else {
-    document.querySelectorAll(".fal").forEach(inp=>{let v=parseInt(inp.value)||0;if(v>0)faltantes[inp.dataset.rareza]=v;});
-  }
+  Object.keys(counts).forEach(r=>{
+    if(modo==="diamantes"&&!r.includes("♦"))return;
+    let inp=document.getElementById("falta_"+r);
+    faltantes[r]=inp?parseInt(inp.value)||0:0;
+  });
   let totalFaltantes=Object.values(faltantes).reduce((a,b)=>a+b,0);
-  if(totalFaltantes===0){$("res").innerHTML='<div class="error">Pon al menos 1 carta faltante.</div>';return;}
-  if(tienes+totalFaltantes!==n){$("res").innerHTML='<div class="error">Algo no cuadra: tienes '+tienes+' + te faltan '+totalFaltantes+' = '+(tienes+totalFaltantes)+' pero la colección es de '+n+'. Ajusta lo que te falta.</div>';return;}
-  if(tienes<0||repetidas<0||bench<0){$("res").innerHTML='<div class="error">Los números no pueden ser negativos.</div>';return;}
-  let btn=$("btnCalcular");btn.disabled=true;btn.textContent="SIMULANDO...";
-  $("res").innerHTML='<div class="info">Simulando '+sims+' veces... K = '+getK(tipo)+'</div><div class="progress"><div id="bar"></div></div>';
-  await new Promise(r=>setTimeout(r,50));
-  let resultados=[];let totalRepetidasSim=0;
-  for(let s=0;s<sims;s++){
-    let setFalt=new Set();
-    // Construir set de faltantes con IDs del pool total
-    // Para Genes/Pugna/etc usamos TOTAL_POR_RAREZA, por eso generamos IDs virtuales
-    let faltSet=new Set();
-    Object.entries(faltantes).forEach(([r,c])=>{for(let i=0;i<c;i++)faltSet.add(r+"-FALT-"+i);});
-    let sobres=0;let rep=0;let faltRest=new Set(faltSet);
-    while(faltRest.size>0){
-      sobres++;
-      let cartas=abrirSobrePorTipo();
-      // En esta versión simplificada, cada carta del sobre puede cubrir una faltante de su rareza
-      // Se mapea por rareza para que el pool de 178 por sobre pueda cubrir el total de 226
-      cartas.forEach(id=>{
-        let r=id.split("-")[0];
-        // Buscar una faltante de esa rareza
-        for(let f of faltRest){
-          if(f.startsWith(r+"-FALT-")){faltRest.delete(f);break;}
-        }
-      });
-      // Seguridad para no loop infinito
-      if(sobres>5000) break;
-      if(s%200===0){let bar=$("bar");if(bar)bar.style.width=Math.round(s/sims*100)+"%";}
-    }
-    resultados.push(sobres);totalRepetidasSim+=rep;
-    if(s%200===0)await new Promise(r=>setTimeout(r,0));
+  let casoCero=totalFaltantes===0;
+  let pool=[];
+  if(casoCero){
+    let all=[];
+    Object.keys(counts).forEach(r=>{
+      if(modo==="diamantes"&&!r.includes("♦"))return;
+      for(let i=0;i<counts[r];i++)all.push(r+"_"+i);
+    });
+    pool=all.slice(0,n);
+  }else{
+    Object.keys(faltantes).forEach(r=>{
+      for(let i=0;i<faltantes[r];i++)pool.push(r+"_"+i);
+    });
   }
-  // --- CAMBIO K: multiplicar resultado final por K ---
+  let resultados=[];let repetidasTot=0;let benchTot=0;
+  for(let sim=0;sim<sims;sim++){
+    let faltan=new Set(pool);let sobres=0;let repetidas=0;let bench=0;
+    while(faltan.size>0&&sobres<maxSobres){
+      sobres++;
+      let cartas=abrirSobrePorTipo(tipo,pool,n);
+      cartas.forEach(c=>{
+        if(faltan.has(c)){faltan.delete(c)}else{repetidas++}
+      });
+    }
+    resultados.push(sobres);repetidasTot+=repetidas;
+  }
   let k=getK(tipo);
   let med=resultados.reduce((a,b)=>a+b,0)/resultados.length*k;
-  let medn=mediana(resultados)*k, p90=percentil(resultados,conf)*k, max=Math.max(...resultados)*k;
-  let benchRest=0;
-  if($("chkBench").checked){benchRest=bench;med=Math.max(0,med-bench);medn=Math.max(0,medn-bench);p90=Math.max(0,p90-bench);max=Math.max(0,max-bench);}
-  let costoMed=Math.ceil(med/10)*90;
-  $("res").innerHTML='<div class="big">Necesitas ~ '+Math.round(med)+' sobres (promedio)</div><div class="cards"><div class="card">Mediana<br><b>'+Math.round(medn)+'</b><br>sobres</div><div class="card">Confianza '+conf+'%<br><b>'+Math.round(p90)+'</b><br>sobres</div><div class="card">Peor caso<br><b>'+Math.round(max)+'</b><br>sobres</div><div class="card">Costo aprox<br><b>'+costoMed+'</b><br>Poké Oro</div></div><div class="info">Simulaciones: '+sims+' | Faltantes: '+totalFaltantes+' | Tienes: '+tienes+' | Repetidas: '+repetidas+' | Bench restado: '+benchRest+' | K = '+k+' tipos de sobre | Colección: '+n+' cartas<br>Si abres 1 sobre diario, tardarías ~ '+Math.round(med/30)+' meses. Con pase premium (2/día): ~ '+Math.round(med/60)+' meses.</div>';
-  btn.disabled=false;btn.textContent="CALCULAR SOBRES";
+  let medn=mediana(resultados)*k,p90=percentil(resultados,90)*k,max=Math.max(...resultados)*k;
+  let totalRepetidas=repetidasTot/sims*k;
+  let res=document.getElementById("resultado");res.style.display="block";
+  res.innerHTML="<b>📈 Resultado para "+info[1]+"</b><br><br>"+
+  (casoCero?"Caso cero: empezando sin cartas.<br>":"")+
+  "Sobres que te faltan (promedio): <span class='num'>"+Math.round(med)+"</span> sobres<br>"+
+  "Mediana: <b>"+Math.round(medn)+"</b> sobres &nbsp;|&nbsp; Percentil 90: <b>"+Math.round(p90)+"</b> sobres &nbsp;|&nbsp; Máximo: <b>"+Math.round(max)+"</b> sobres<br><br>"+
+  "Repetidas promedio: <b>"+Math.round(totalRepetidas)+"</b><br>"+
+  "<span class='mini'>Basado en "+sims+" simulaciones. K = "+k+" tipo(s) de sobre.</span>";
+  document.getElementById("extras").style.display="block";
+  document.getElementById("listaSobres").innerHTML="Sobres abiertos: "+document.getElementById("sobresAbiertos").value+"<br>Te faltan aprox: "+Math.round(med)+" sobres";
 }
-$("btnCalcular").onclick=simular;
-renderExps();renderColeccion();renderFaltantes();renderProb();
+function agregarSobre(){
+  let inp=document.getElementById("sobresAbiertos");
+  inp.value=parseInt(inp.value||0)+1;
+  alert("Sobre agregado. Ahora tienes "+inp.value+" sobres abiertos.");
+}
+document.getElementById("modo").addEventListener("change",generarInputsFaltantes);
+generarInputsFaltantes();
 </script>
-
-<!-- Botón Ko-fi - COMPLETO -->
-<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:20px;right:20px;background-color:#FF5E5B;color:white;padding:12px 18px;border-radius:25px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;gap:8px;">☕ Apóyame en Ko-fi</a>
-
 </body>
 </html>
