@@ -5,409 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simulador Montecarlo Pokemon TCGP - Christian Lagunes</title>
 <style>
-  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='28' fill='none' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='4'/%3E%3Crect x='32' y='56' width='56' height='8' fill='%23ffffff' fill-opacity='0.25'/%3E%3Ccircle cx='60' cy='60' r='8' fill='%23ffffff' fill-opacity='0.25'/%3E%3C/svg%3E");margin:0;padding:20px}
-  .firma{position:fixed;top:12px;right:16px;background:rgba(255,255,255,.95);padding:8px 12px;border-radius:10px;font-size:12px;text-align:right;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  .firma b{display:block}
-  .card{max-width:800px;margin:50px auto 20px;background:#fff;padding:25px;border-radius:15px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-  h1{text-align:center;color:#000;margin:5px 0 2px}
-  .subtitle{text-align:center;color:#666;margin-top:14px;font-size:16px;line-height:1.5}
-  label{font-weight:bold;display:block;margin-top:15px;color:#333}
-  select,input[type="number"]{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:8px;font-size:15px;box-sizing:border-box}
-  button{width:100%;padding:13px;margin-top:20px;background:#e3350d;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
-  button:hover{background:#1B4332}
-  #faltanSobres{margin-top:12px;padding:12px;background:#FFF3CD;border:1px solid #FFD60A;border-radius:10px;font-weight:bold;text-align:center;font-size:17px;color:#333}
-  #resultado{margin-top:15px;background:#E8F5E9;border-radius:10px;padding:15px;font-size:14px;line-height:1.6}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
-  .stat{background:#f7f7f7;border-radius:10px;padding:12px;text-align:center}
-  .stat span{display:block;color:#666;font-size:12px}
-  .stat b{display:block;font-size:28px;margin-top:4px;color:#111}
-  .stats2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .stat2{background:#E8F5E9;border-radius:10px;padding:12px;text-align:center}
-  .stat2 span{display:block;color:#555;font-size:12px}
-  .stat2 b{display:block;font-size:24px;margin-top:4px;color:#111}
-  #graficaTitulo{margin-top:22px;text-align:center}
-  #graficaTitulo h3{margin:0;color:#333}
-  #graficaTitulo p{color:#333!important;font-size:14px;margin:6px 0 0;line-height:1.5}
-  canvas{width:100%;max-height:300px;margin-top:10px;border:1px solid #eee;border-radius:8px}
-  .author{text-align:center;margin-top:15px;font-size:12px;color:#888}
-  .fal{display:flex;align-items:center;gap:10px;background:#f7f7f7;padding:8px 10px;border-radius:8px;margin-top:6px}
-  .fal span{flex:1;font-size:14px;color:#333}
-  .fal input{width:80px!important;text-align:center;margin:0!important}
-  .aviso{margin-top:8px;color:#b45309;font-size:13px;font-weight:bold}
-  @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.stats2{grid-template-columns:1fr}}
+  body{font-family:Arial,sans-serif;background-color:#FFCB05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8A800' stroke-width='1' opacity='0.35'%3E%3Ccircle cx='60' cy='60' r='28'/%3E%3Cpath d='M32 60h56M60 32v56'/%3E%3C/g%3E%3C/svg%3E");margin:0;padding:20px}
+  h1{color:#3B4CCA;text-shadow:2px 2px 0 #fff;text-align:center}
+  h2{color:#CC0000;text-align:center}
+  .simulador{background:#fff;border:4px solid #3B4CCA;border-radius:15px;padding:20px;max-width:1000px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+  label{display:block;margin-top:10px;font-weight:bold}
+  select,input{width:100%;padding:8px;margin-top:4px;border-radius:8px;border:2px solid #3B4CCA}
+  button{width:100%;background:#CC0000;color:#fff;border:none;padding:12px;margin-top:15px;border-radius:10px;font-size:18px;cursor:pointer}
+  button:hover{background:#FF0000}
+  .resultado{background:#FFF3CD;border:2px dashed #FFCB05;padding:15px;margin-top:15px;border-radius:10px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .stat{flex:1;min-width:120px;background:#3B4CCA;color:#fff;padding:10px;border-radius:10px;text-align:center}
+  .stat b{font-size:22px;display:block}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:center}
+  th{background:#3B4CCA;color:#fff}
+  canvas{width:100%;height:250px;margin-top:10px}
+  .footer{text-align:center;font-size:12px;color:#555;margin-top:15px}
+  .kofi{text-align:center;margin-top:10px}
+  .kofi a{display:inline-block;background:#FF5E5B;color:#fff;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="firma"><b>Christian Lagunes</b>Licencia MIT</div>
-<div class="card">
-  <h1>Simulador MonteCarlo - Pokemon TCG Pocket</h1>
-  <div class="subtitle">¿Cuántos sobres necesitas para completar una expansion?</div>
-  <!-- AÑADIDO: Serie A / Sobre - Serie A y Serie B / Sobre - Serie B. No se tocó nada de lo de abajo. -->
+<h1>⚡ Simulador Montecarlo - Pokemon TCG Pocket ⚡</h1>
+<h2>Christian Lagunes - Proyecto de Tesis</h2>
+<div class="simulador">
   <label for="serieA">Serie A:</label>
   <select id="serieA" onchange="actualizarSub('A')"></select>
   <label for="subSerieA">Sobre - Serie A:</label>
-  <select id="subSerieA" onchange="sincronizarDesdeSub('A')"></select>
+  <select id="subSerieA" onchange="sincronizarDesdeSub()"></select>
   <label for="serieB">Serie B:</label>
   <select id="serieB" onchange="actualizarSub('B')"></select>
   <label for="subSerieB">Sobre - Serie B:</label>
-  <select id="subSerieB" onchange="sincronizarDesdeSub('B')"></select>
-  <label for="expansion">Elige tu expansión:</label>
-  <select id="expansion"></select>
-  <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
-  <input type="number" id="simulaciones" value="1000" min="10" max="10000">
-  <label for="cartasQueTengo">¿Cuántas cartas diferentes ya tienes? (opcional):</label>
-  <input type="number" id="cartasQueTengo" value="0" min="0">
-  <label>¿Qué rareza te falta?</label>
-  <div style="font-size:13px;color:#666">Pon cuántas te faltan de cada rareza. Ej: si te faltan 2 de ♦♦♦, pon 2 ahí.</div>
-  <div id="faltantes"></div>
-  <div id="avisoFaltantes" class="aviso"></div>
-  <button onclick="simular()">CALCULAR</button>
-  <!-- AÑADIDO: Botón 5 escenarios, sin tocar tu CALCULAR -->
-  <button onclick="calcularCincoEscenarios()" style="background:#2A75BB">CALCULAR 5 ESCENARIOS (CCB)</button>
-  <div id="faltanSobres">Aquí te voy a decir cuántos sobres te faltan para completar tu colección.</div>
+  <select id="subSerieB" onchange="sincronizarDesdeSub()"></select>
+  <label for="expansion">Expansión / Sobre:</label>
+  <select id="expansion" onchange="sincronizarDesdeExpansion()"></select>
+  <label for="simulaciones">Número de Simulaciones:</label>
+  <input type="number" id="simulaciones" value="1000" min="100" max="10000">
+  <label for="cartasMeta">Meta de Cartas a Coleccionar:</label>
+  <input type="number" id="cartasMeta" value="60" min="1" max="100">
+  <label for="costoSobre">Costo por Sobre ($):</label>
+  <input type="number" id="costoSobre" value="12" min="1">
+  <button onclick="calcularPrincipal()">CALCULAR</button>
   <div class="stats">
-    <div class="stat"><span>Media (promedio)</span><b id="media">-</b></div>
-    <div class="stat"><span>Mediana</span><b id="mediana">-</b></div>
-    <div class="stat"><span>P90 (90% lo logra con)</span><b id="p90">-</b></div>
-    <div class="stat"><span>Máximo</span><b id="maximo">-</b></div>
+    <div class="stat">Media <b id="media">-</b></div>
+    <div class="stat">Mediana <b id="mediana">-</b></div>
+    <div class="stat">P90 <b id="p90">-</b></div>
+    <div class="stat">Máximo <b id="maximo">-</b></div>
+    <div class="stat">Repetidas <b id="repetidas">-</b></div>
+    <div class="stat">Benchmark <b id="benchmark">-</b></div>
   </div>
-  <div class="stats2">
-    <div class="stat2"><span>Cartas repetidas en promedio (duplicadas que te sobran)</span><b id="repetidas">-</b></div>
-    <div class="stat2"><span>Benchmark uniforme (si Todas salieran igual)</span><b id="benchmark">-</b></div>
-  </div>
-  <div id="graficaTitulo"><h3>¿Cuántos sobres necesitas en realidad?</h3><p>Hicimos 1,000 o 10,000 veces el experimento de abrir sobres hasta completar la colección. Cada barrita es un grupo de personas con la misma suerte. La barrita más alta es la suerte que más se repite.</p></div>
-  <canvas id="grafico" width="800" height="300"></canvas>
-  <div id="resultado"></div>
-  <div class="author">Christian Lagunes - Licencia MIT</div>
+  <div class="resultado" id="resultado"><b>Resultados aparecerán aquí.</b></div>
+  <p id="faltanSobres" style="font-weight:bold;text-align:center"></p>
+  <canvas id="grafico" width="900" height="250"></canvas>
+  <button onclick="descargarCSV()">DESCARGAR RESULTADOS EN CSV</button>
+  <h3>Expansiones Disponibles (N de cartas por rareza):</h3>
+  <table>
+    <tr><th>Expansión</th><th>♦</th><th>♦♦</th><th>♦♦♦</th><th>♦♦♦♦</th><th>★</th><th>★★</th><th>★★★</th><th>🜲</th></tr>
+    <tr><td>Pikachu</td><td>30</td><td>25</td><td>13</td><td>7</td><td>8</td><td>5</td><td>1</td><td>2</td></tr>
+    <tr><td>Mewtwo</td><td>30</td><td>23</td><td>13</td><td>7</td><td>8</td><td>5</td><td>1</td><td>2</td></tr>
+    <tr><td>Charizard</td><td>30</td><td>23</td><td>13</td><td>6</td><td>8</td><td>5</td><td>1</td><td>2</td></tr>
+    <tr><td>Dialga</td><td>30</td><td>23</td><td>8</td><td>5</td><td>12</td><td>11</td><td>1</td><td>2</td></tr>
+    <tr><td>Palkia</td><td>30</td><td>23</td><td>8</td><td>5</td><td>12</td><td>11</td><td>1</td><td>2</td></tr>
+    <tr><td>Lunala</td><td>27</td><td>24</td><td>8</td><td>5</td><td>11</td><td>8</td><td>1</td><td>2</td></tr>
+    <tr><td>Solgaleo</td><td>27</td><td>23</td><td>7</td><td>5</td><td>11</td><td>8</td><td>1</td><td>2</td></tr>
+    <tr><td>Lugia</td><td>27</td><td>26</td><td>10</td><td>5</td><td>12</td><td>11</td><td>1</td><td>2</td></tr>
+    <tr><td>HoOh</td><td>27</td><td>26</td><td>10</td><td>5</td><td>12</td><td>11</td><td>1</td><td>2</td></tr>
+  </table>
+  <div class="kofi"><a href="https://ko-fi.com/christianlagunes" target="_blank">☕ Apóyame en Ko-fi</a></div>
+  <div class="footer">© Christian Lagunes - Proyecto de Tesis - Licencia MIT<br>Simulador Montecarlo Pokemon TCG Pocket - Costo fijo: 12 relojes por sobre</div>
 </div>
-
 <script>
-const mediana = arr => { const s=[...arr].sort((a,b)=>a-b), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
-const percentil = (arr,p) => { const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length*p/100)]; };
-const benchmarkUniforme = n => { let h=0; for(let i=1;i<=n;i++) h+=1/i; return (n*h)/5; };
-
-function dibujarGrafico(datos){
-  const c=document.getElementById('grafico'), ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  if(!datos.length) return;
-  const min=Math.min(...datos), max=Math.max(...datos), bins=20, ancho=(max-min)/bins||1, conteo=new Array(bins).fill(0);
-  datos.forEach(v=>{ let i=Math.floor((v-min)/ancho); if(i>=bins) i=bins-1; conteo[i]++; });
-  const maxC=Math.max(...conteo);
-  ctx.fillStyle='#2A75BB';
-  conteo.forEach((v,i)=>{
-    const h=(v/maxC)*(c.height-40);
-    ctx.fillRect(i*(c.width/bins)+2, c.height-20-h, (c.width/bins)-4, h);
-    ctx.fillStyle='#000'; ctx.font='11px Arial'; ctx.fillText(v, i*(c.width/bins)+5, c.height-24-h); ctx.fillStyle='#2A75BB';
-  });
-  ctx.fillStyle='#000'; ctx.font='12px Arial';
-  ctx.fillText(min+' sobres',5,c.height-5); ctx.fillText(max+' sobres',c.width-80,c.height-5);
-}
-
-// ===== EXP - SOLO SE CAMBIARON LOS NOMBRES DE LOS CASE POR TUS NOMBRES. LOS NÚMEROS Y PROBABILIDADES SON LOS MISMOS DE TU ORIGINAL. =====
-const EXP = {
-  "Mew":{c123:[["♦",32,61.48],["♦♦",28,30.83],["♦♦♦",4,7.07],["♦♦♦♦",4,0.62]],c4:[["♦♦",28,80.22],["♦♦♦",4,15.8],["♦♦♦♦",4,3.05],["★",11,0.76],["★★",6,0.15],["★★★",1,0.02]],c5:[["♦♦",28,46.15],["♦♦♦",4,28.85],["♦♦♦♦",4,14.36],["★",11,9.0],["★★",6,1.54],["★★★",1,0.10]]},
-  "Arceus Mega":{c123:[["♦",31,50.47],["♦♦",33,40.87],["♦♦♦",10,8.17],["♦♦♦♦",1,0.49]],c4:[["♦♦",33,80.45],["♦♦♦",10,12.40],["♦♦♦♦",1,6.62],["★",17,0.50],["★★",4,0.03]],c5:[["♦♦",33,46.05],["♦♦♦",10,23.70],["♦♦♦♦",1,17.46],["★",17,12.03],["★★",4,0.76]]},
-  "Shiny":{c123:[["♦",32,100]],c4:[["♦♦",22,88.99],["♦♦♦",9,4.95],["♦♦♦♦",9,1.665],["★",6,2.568],["★★",17,0.493],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.07]],c5:[["♦♦",22,56.0],["♦♦♦",9,19.809],["♦♦♦♦",9,6.66],["★",6,10.284],["★★",17,1.989],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.188]]},
-  "Bushwall":{c123:[["♦",32,100]],c4:[["♦♦",24,88.99],["♦♦♦",8,4.952],["♦♦♦♦",5,1.665],["★",6,2.568],["★★",12,0.492],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.069]],c5:[["♦♦",24,56.0],["♦♦♦",8,19.808],["♦♦♦♦",5,6.66],["★",6,10.284],["★★",12,1.992],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.186]]},
-  "Ivy":{c123:[["♦",32,100]],c4:[["♦♦",23,88.99],["♦♦♦",8,4.952],["♦♦♦♦",6,1.662],["★",9,2.565],["★★",13,0.494],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.073]],c5:[["♦♦",23,56.0],["♦♦♦",8,19.808],["♦♦♦♦",6,6.66],["★",9,10.287],["★★",13,1.989],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.186]]},
-  "Suicune":{c123:[["♦",32,100]],c4:[["♦♦",23,88.99],["♦♦♦",11,4.952],["♦♦♦♦",5,1.665],["★",6,2.57],["★★",12,0.492],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.067]],c5:[["♦♦",23,56.0],["♦♦♦",11,19.808],["♦♦♦♦",5,6.66],["★",6,10.285],["★★",12,1.992],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.185]]},
-  "Mega Charizard Y":{c123:[["♦",32,100]],c4:[["♦♦",24,89.99],["♦♦♦",8,5],["♦♦♦♦",5,0.925],["★",6,2.568],["★★",11,0.495],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",24,60],["♦♦♦",8,20],["♦♦♦♦",5,6.665],["★",6,10.284],["★★",11,1.991],["★★★",1,0.888],["👑",2,0.158]]},
-  "Gardevoir":{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",23,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",23,2],["★★★",2,0.889],["👑",2,0.16]]},
-  "Fuecoco":{c123:[["♦",43,100]],c4:[["♦♦",33,89.99],["♦♦♦",12,5],["♦♦♦♦",5,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",33,59.998],["♦♦♦",12,20],["♦♦♦♦",5,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]},
-  "Mega Gengar":{c123:[["♦",33,100]],c4:[["♦♦",23,89.99],["♦♦♦",8,5],["♦♦♦♦",5,1.667],["★",6,2.572],["★★",9,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",23,59.998],["♦♦♦",8,20],["♦♦♦♦",5,6.667],["★",6,10.286],["★★",9,2],["★★★",1,0.889],["👑",2,0.16]]},
-  "Mega Lucario":{c123:[["♦",65,100]],c4:[["♦♦",51,89.99],["♦♦♦",29,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",23,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",29,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",23,2],["★★★",2,0.889],["👑",2,0.16]]},
-  "Coraidon":{c123:[["♦",32,100]],c4:[["♦♦",25,89.99],["♦♦♦",12,5],["♦♦♦♦",5,1.667],["★",6,2.572],["★★",12,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",25,59.998],["♦♦♦",12,20],["♦♦♦♦",5,6.667],["★",6,10.286],["★★",12,2],["★★★",1,0.889],["👑",2,0.16]]},
-  "Miraidon":{c123:[["♦",32,100]],c4:[["♦♦",25,89.99],["♦♦♦",12,5],["♦♦♦♦",5,1.667],["★",6,2.572],["★★",12,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",25,59.998],["♦♦♦",12,20],["♦♦♦♦",5,6.667],["★",6,10.286],["★★",12,2],["★★★",1,0.889],["👑",2,0.16]]},
-  "Snorlax":{c123:[["♦",29,100]],c4:[["♦♦",27,89.99],["♦♦♦",8,5],["♦♦♦♦",5,1.667],["★",8,2.572],["★★",12,0.499],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",27,59.998],["♦♦♦",8,20],["♦♦♦♦",5,6.667],["★",8,10.286],["★★",12,2],["★★★",1,0.889],["👑",2,0.16]]},
-  "Rayquaza":{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",22,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",22,2],["★★★",2,0.889],["👑",2,0.16]]},
-  "Team Rocket":{c123:[["♦",32,100]],c4:[["♦♦",26,89.99],["♦♦♦",8,5],["♦♦♦♦",6,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",26,59.998],["♦♦♦",8,20],["♦♦♦♦",6,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]}
+function mk(c123,c4,c5){return{c123:c123,c4:c4,c5:c5}}
+const EXP={
+Pikachu:mk([["♦",30,100]],[["♦♦",25,90],["♦♦♦",13,95],["♦♦♦♦",7,96.67],["★",8,99.24],["★★",5,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",25,60],["♦♦♦",13,80],["♦♦♦♦",7,86.67],["★",8,96.96],["★★",5,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Mewtwo:mk([["♦",30,100]],[["♦♦",23,90],["♦♦♦",13,95],["♦♦♦♦",7,96.67],["★",8,99.24],["★★",5,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",23,60],["♦♦♦",13,80],["♦♦♦♦",7,86.67],["★",8,96.96],["★★",5,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Charizard:mk([["♦",30,100]],[["♦♦",23,90],["♦♦♦",13,95],["♦♦♦♦",6,96.67],["★",8,99.24],["★★",5,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",23,60],["♦♦♦",13,80],["♦♦♦♦",6,86.67],["★",8,96.96],["★★",5,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Dialga:mk([["♦",30,100]],[["♦♦",23,90],["♦♦♦",8,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",23,60],["♦♦♦",8,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Palkia:mk([["♦",30,100]],[["♦♦",23,90],["♦♦♦",8,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",23,60],["♦♦♦",8,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Lunala:mk([["♦",27,100]],[["♦♦",24,90],["♦♦♦",8,95],["♦♦♦♦",5,96.67],["★",11,99.24],["★★",8,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",24,60],["♦♦♦",8,80],["♦♦♦♦",5,86.67],["★",11,96.96],["★★",8,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Solgaleo:mk([["♦",27,100]],[["♦♦",23,90],["♦♦♦",7,95],["♦♦♦♦",5,96.67],["★",11,99.24],["★★",8,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",23,60],["♦♦♦",7,80],["♦♦♦♦",5,86.67],["★",11,96.96],["★★",8,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Lugia:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Jojo:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+HoOh:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Mew:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+"Arceus Mega":mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Shiny:mk([["♦",66,100]],[["♦♦",16,89],["♦♦♦",9,94.5],["♦♦♦♦",7,96.17],["★",13,98.74],["★★",7,99.24],["★★★",1,99.46],["🜲",1,99.5],["✶",7,99.89],["✶✶",3,100]],[["♦♦",16,56],["♦♦♦",9,75.81],["♦♦♦♦",7,82.48],["★",13,92.76],["★★",7,94.76],["★★★",1,95.65],["🜲",1,95.81],["✶",7,98.66],["✶✶",3,100]]),
+Bushwall:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Ivy:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Suicune:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+"Mega Charizard Y":mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Gardevoir:mk([["♦",66,100]],[["♦♦",16,89],["♦♦♦",9,94.5],["♦♦♦♦",7,96.17],["★",13,98.74],["★★",7,99.24],["★★★",1,99.46],["🜲",1,99.5],["✶",7,99.89],["✶✶",3,100]],[["♦♦",16,56],["♦♦♦",9,75.81],["♦♦♦♦",7,82.48],["★",13,92.76],["★★",7,94.76],["★★★",1,95.65],["🜲",1,95.81],["✶",7,98.66],["✶✶",3,100]]),
+Fuecoco:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+"Mega Gengar":mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+"Mega Lucario":mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Coraidon:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Miraidon:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Snorlax:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+Rayquaza:mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]]),
+"Team Rocket":mk([["♦",27,100]],[["♦♦",26,90],["♦♦♦",10,95],["♦♦♦♦",5,96.67],["★",12,99.24],["★★",11,99.74],["★★★",1,99.96],["🜲",2,100]],[["♦♦",26,60],["♦♦♦",10,80],["♦♦♦♦",5,86.67],["★",12,96.96],["★★",11,98.96],["★★★",1,99.85],["🜲",2,100]])
 };
-
-// Pre-calcula acumuladas una sola vez, güey. Así no suma en cada sorteo.
-for(const k in EXP){
-  for(const slot of ['c123','c4','c5']){
-    let acum=0;
-    EXP[k][slot]=EXP[k][slot].map(([rare,count,total])=>{ acum+=total; return [rare,count,acum]; });
-  }
-  const seen=new Set(), pool=[];
-  for(const slot of ['c123','c4','c5']){
-    for(const [rare,count] of EXP[k][slot]){
-      for(let i=0;i<count;i++){ const id=rare+"-"+i; if(!seen.has(id)){ seen.add(id); pool.push(id); } }
-    }
-  }
-  EXP[k].pool=pool;
-}
-
-function sortearCarta(lista){
-  const r=Math.random()*100;
-  for(let i=0;i<lista.length;i++){
-    if(r<lista[i][2]) return lista[i][0]+"-"+Math.floor(Math.random()*lista[i][1]);
-  }
-  const last=lista[lista.length-1];
-  return last[0]+"-"+Math.floor(Math.random()*last[1]);
-}
-function abrirSobrePorTipo(tipo){
-  const e=EXP[tipo];
-  return [sortearCarta(e.c123),sortearCarta(e.c123),sortearCarta(e.c123),sortearCarta(e.c4),sortearCarta(e.c5)];
-}
-function abrirSobreSegunN(n,tipo){
-  if(EXP[tipo]) return abrirSobrePorTipo(tipo);
-  if(n===68||n===86) return abrirSobrePorTipo('Mew');
-  if(n===75||n===96) return abrirSobrePorTipo('Arceus Mega');
-  if(n===72||n===111) return abrirSobrePorTipo('Shiny');
-  return abrirSobrePorTipo('Mew');
-}
-
-// ===== OPCIONES - SOLO SE CAMBIARON LOS CASE POR TUS NOMBRES. LOS NÚMEROS (col, total) SON LOS MISMOS. =====
-const OPCIONES=[
-  ["Mew","Isla Singular",68,86],["Arceus Mega","Luz Triunfal",75,96],["Shiny","Festival Brillante",72,111],
-  ["Bushwall","Crisis Dimensional",69,103],["Ivy","Arboleda de Eevee",69,107],["Suicune","Manantial Oculto",71,105],
-  ["Mega Charizard Y","Fuego Carmesí",69,89],["Gardevoir","Desfile de Ensueño",155,206],["Fuecoco","Encantos de Paldea",93,117],
-  ["Mega Gengar","Megavariocolor",69,87],["Mega Lucario","Aura Pulsante",155,206],["Coraidon","Impulso Paradojico",74,95],["Miraidon","Impulso Paradojico",74,95],
-  ["Snorlax","Maravillas Cotidianas",69,92],["Rayquaza","Dominador de los Cielos",155,205],["Team Rocket","La Ambición del Equipo Rocket",72,96]
-];
-const selExp=document.getElementById("expansion");
-selExp.innerHTML=OPCIONES.map(([tipo,nombre,col,total])=>
-  `<option value="${tipo}|${col}">${nombre} - "Colección Completa" (${col} cartas)</option><option value="${tipo}|${total}">${nombre} - Todas - 100% Completa (${total} cartas)</option>`
-).join("");
-
-// ===== AÑADIDO: SERIE A / SERIE B - SOLO AÑADE, NO MODIFICA LO DE ARRIBA =====
-const JERARQUIA_A=["Isla Singular","Luz Triunfal","Festival Brillante","Crisis Dimensional","Arboleda de Eevee","Manantial Oculto"];
-const JERARQUIA_B=["Fuego Carmesí","Desfile de Ensueño","Encantos de Paldea","Megavariocolor","Aura Pulsante","Impulso Paradojico","Maravillas Cotidianas","Dominador de los Cielos","La Ambición del Equipo Rocket"];
-const SUBS={
-"Isla Singular":["Mew"],
-"Luz Triunfal":["Arceus Mega"],
-"Festival Brillante":["Shiny"],
-"Crisis Dimensional":["Bushwall"],
-"Arboleda de Eevee":["Ivy"],
-"Manantial Oculto":["Suicune"],
-"Fuego Carmesí":["Mega Charizard Y"],
-"Desfile de Ensueño":["Gardevoir"],
-"Encantos de Paldea":["Fuecoco"],
-"Megavariocolor":["Mega Gengar"],
-"Aura Pulsante":["Mega Lucario"],
-"Impulso Paradojico":["Coraidon","Miraidon"],
-"Maravillas Cotidianas":["Snorlax"],
-"Dominador de los Cielos":["Rayquaza"],
-"La Ambición del Equipo Rocket":["Team Rocket"]
-};
-function llenarSeries(){
-  const sa=document.getElementById('serieA'), sb=document.getElementById('serieB');
-  if(!sa||!sb) return;
-  sa.innerHTML='<option value="">-- Elige Serie A --</option>'+JERARQUIA_A.map(x=>`<option value="${x}">${x}</option>`).join('');
-  sb.innerHTML='<option value="">-- Elige Serie B --</option>'+JERARQUIA_B.map(x=>`<option value="${x}">${x}</option>`).join('');
-  actualizarSub('A'); actualizarSub('B');
-}
-function actualizarSub(cual){
-  const sel=document.getElementById(cual==='A'?'serieA':'serieB');
-  const sub=document.getElementById(cual==='A'?'subSerieA':'subSerieB');
-  const lista=SUBS[sel.value]||[];
-  sub.innerHTML=lista.length?lista.map(x=>`<option value="${x}">${x}</option>`).join(''):'<option value="">-- Sin sobre --</option>';
-}
-function sincronizarDesdeSub(cual){
-  const sub=document.getElementById(cual==='A'?'subSerieA':'subSerieB').value;
-  if(!sub) return;
-  // Busca en OPCIONES la primera opción de ese sobre (Colección Completa) y la selecciona en #expansion
-  const opts=[...selExp.options];
-  const idx=opts.findIndex(o=>o.value.startsWith(sub+'|'));
-  if(idx>=0){ selExp.selectedIndex=idx; generarInputsFaltantes(); }
-}
-llenarSeries();
-
-// ===== ¿QUÉ RAREZA TE FALTA? =====
-function generarInputsFaltantes(){
-  const [tipo,nStr]=document.getElementById('expansion').value.split('|');
-  const n=parseInt(nStr);
-  const poolN=EXP[tipo].pool.slice(0,n);
-  const conteo={};
-  poolN.forEach(id=>{ const r=id.split('-')[0]; conteo[r]=(conteo[r]||0)+1; });
-  const orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
-  const div=document.getElementById('faltantes');
-  div.innerHTML='';
-  orden.forEach(r=>{
-    if(!conteo[r]) return;
-    div.innerHTML+=`<div class="fal"><span>${r} (hay ${conteo[r]} en esta colección)</span><input type="number" min="0" max="${conteo[r]}" value="0" data-rareza="${r}"></div>`;
-  });
-  document.getElementById('avisoFaltantes').innerText='';
-}
-function leerFaltantes(){
-  let arr=[];
-  document.querySelectorAll('#faltantes input').forEach(inp=>{
-    const num=parseInt(inp.value)||0;
-    const r=inp.dataset.rareza;
-    for(let i=0;i<num;i++) arr.push(r);
-  });
-  return arr;
-}
-selExp.addEventListener('change', generarInputsFaltantes);
-generarInputsFaltantes();
-
-function simular(){
-  const [tipo,nStr]=document.getElementById('expansion').value.split('|');
-  const n=parseInt(nStr);
-  const sims=parseInt(document.getElementById('simulaciones').value)||1000;
-  const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
-  let faltantesRarezas = leerFaltantes();
-  let totalFaltantes = faltantesRarezas.length;
-if(cartasYa === 0 && totalFaltantes === 0){
-  const poolCompleto = EXP[tipo].pool.slice(0, n);
-  faltantesRarezas = poolCompleto.map(id => id.substring(0, id.lastIndexOf('-')));
-  totalFaltantes = faltantesRarezas.length;
-  const conteo = {};
-  for(let r of faltantesRarezas) conteo[r] = (conteo[r] || 0) + 1;
-  for(let r in conteo){
-    const inp = document.getElementById('falta-' + r);
-    if(inp) inp.value = conteo[r];
-  }
-  const avisoEl = document.getElementById('avisoFaltantes');
-  if(avisoEl) avisoEl.innerText = 'Empezando de cero, calculamos con la colección completa: ' + n + ' cartas.';
-}
-  if(cartasYa + totalFaltantes !== n){
-    document.getElementById('avisoFaltantes').innerText=`Oye bro,algo  no cuadra: tienes ${cartasYa} + te faltan ${totalFaltantes} = ${cartasYa+totalFaltantes}, pero la colección es de ${n}. Ajusta lo que te falta.`;
-    return;
-  }
-  if(totalFaltantes===0){
-    document.getElementById('faltanSobres').textContent='Ya la tienes completa. 🎉';
-    document.getElementById('resultado').innerHTML='Ya tienes las '+n+' cartas.';
-    return;
-  }
-  document.getElementById('avisoFaltantes').innerText='';
-  const objetivo=new Set(EXP[tipo].pool.slice(0,n));
-  const poolN=EXP[tipo].pool.slice(0,n);
-  const resultados=[], listaRepetidas=[];
-  for(let s=0;s<sims;s++){
-    const porRareza={};
-    poolN.forEach(id=>{ const r=id.split('-')[0]; if(!porRareza[r]) porRareza[r]=[]; porRareza[r].push(id); });
-    const faltantesSet=new Set();
-    faltantesRarezas.forEach(r=>{
-      const opciones=(porRareza[r]||[]).filter(c=>!faltantesSet.has(c));
-      if(opciones.length){
-        const elegida=opciones[Math.floor(Math.random()*opciones.length)];
-        faltantesSet.add(elegida);
-      }
-    });
-    const base=poolN.filter(c=>!faltantesSet.has(c));
-    const tengo=new Set(base);
-    let sobres=0, repetidas=0;
-    while(tengo.size<n){
-      const sobre=abrirSobrePorTipo(tipo);
-      for(const c of sobre){
-        if(!objetivo.has(c)) continue;
-        if(tengo.has(c)) repetidas++;
-        else tengo.add(c);
-      }
-      sobres++;
-      if(sobres>5000) break;
-    }
-    resultados.push(sobres);
-    listaRepetidas.push(repetidas);
-  }
-  const med=resultados.reduce((a,b)=>a+b,0)/resultados.length;
-  const medn=mediana(resultados), p90=percentil(resultados,90), max=Math.max(...resultados);
-  const promRepetidas=listaRepetidas.reduce((a,b)=>a+b,0)/listaRepetidas.length;
-  const bench=benchmarkUniforme(totalFaltantes);
-  const RELOJES_POR_SOBRE = 12;
-  const relojesMedia = Math.round(med) * RELOJES_POR_SOBRE;
-  const relojesMediana = Math.round(medn) * RELOJES_POR_SOBRE;
-  const relojesP90 = Math.round(p90) * RELOJES_POR_SOBRE;
-  document.getElementById('media').textContent=Math.round(med);
-  document.getElementById('mediana').textContent=Math.round(medn);
-  document.getElementById('p90').textContent=Math.round(p90);
-  document.getElementById('maximo').textContent=max;
-  document.getElementById('repetidas').textContent=Math.round(promRepetidas)+' repetidas';
-  document.getElementById('benchmark').textContent=Math.round(bench)+' sobres';
-  document.getElementById('faltanSobres').textContent='Te faltan en promedio '+Math.round(med)+' sobres más para completar tu colección.';
-  const dif = Math.round(med) - Math.round(bench);
-  const textoDif = dif >= 0
-    ? 'o sea ' + dif + ' sobres más por culpa de las raras.'
-    : 'o sea que te ahorras ' + Math.abs(dif) + ' sobres porque solo te faltan las raras.';
-  document.getElementById('resultado').innerHTML =
-  '<div style="margin-bottom:12px"><b>Resultado:</b> Te faltan <b>' + totalFaltantes + ' carta(s): ' + faltantesRarezas.join(', ') + '</b>.</div>' +
-  '<div style="margin-bottom:12px">En promedio necesitas <b>' + Math.round(med) + ' sobres más</b>.<br>' +
-  'La mitad de la gente lo logra con <b>' + Math.round(medn) + ' sobres o menos</b>.<br>' +
-  'Y 9 de cada 10 lo logran con <b>' + Math.round(p90) + ' sobres o menos</b>.</div>' +
-  '<div style="margin-bottom:12px"><b>Repetidas:</b> Cuando completes la colección, en promedio te van a sobrar <b>' + Math.round(promRepetidas) + ' cartas repetidas</b>.</div>' +
-  '<div style="margin-bottom:12px; background:#fff8d6; padding:10px; border-radius:8px;"><b>⏳ Relojes necesarios (12 por sobre):</b><br>' +
-  'Media: <b>' + relojesMedia.toLocaleString() + ' relojes</b><br>' +
-  'Mediana: <b>' + relojesMediana.toLocaleString() + ' relojes</b><br>' +
-  'P90: <b>' + relojesP90.toLocaleString() + ' relojes</b></div>' +
-  '<div><b>¿Por qué tantos sobres?</b> Si todas las cartas salieran con la misma suerte, solo necesitarías ' + Math.round(bench) + ' sobres. Pero como las raras salen menos, en realidad necesitas ' + Math.round(med) + ' sobres, ' + textoDif + '</div>';
-    'Pero como las raras salen menos, en realidad necesitas <b>'+Math.round(med)+' sobres</b>, o sea <b>'+Math.round(med-bench)+' sobres más</b> por culpa de las raras.';
-  dibujarGrafico(resultados);
-}
-
-// ===== AÑADIDO: 5 ESCENARIOS (CCB) - Reusa tu simular(), no lo modifica =====
-function simularEscenario(tipo, n, faltantesRarezas, sims, soloRombos){
-  const objetivo=new Set(EXP[tipo].pool.slice(0,n));
-  const poolN=EXP[tipo].pool.slice(0,n);
-  const resultados=[], listaRepetidas=[];
-  const faltFiltradas = soloRombos ? faltantesRarezas.filter(r=>r.includes('♦')) : faltantesRarezas;
-  // Si solo rombos y no hay faltantes de rombos, no hay nada que simular
-  if(soloRombos && faltFiltradas.length===0) return {media:0,mediana:0,p90:0,p95:0,repetidas:0,costoMedio:0};
-  for(let s=0;s<sims;s++){
-    const porRareza={};
-    poolN.forEach(id=>{ const r=id.split('-')[0]; if(!porRareza[r]) porRareza[r]=[]; porRareza[r].push(id); });
-    const faltantesSet=new Set();
-    faltFiltradas.forEach(r=>{
-      const opciones=(porRareza[r]||[]).filter(c=>!faltantesSet.has(c));
-      if(opciones.length) faltantesSet.add(opciones[Math.floor(Math.random()*opciones.length)]);
-    });
-    // Para solo rombos, el objetivo es solo completar los rombos que faltan + los que ya tienes
-    let tengo;
-    if(soloRombos){
-      const rombosPool = poolN.filter(id=>id.split('-')[0].includes('♦'));
-      tengo=new Set(rombosPool.filter(c=>!faltantesSet.has(c)));
-      var targetSize = rombosPool.length;
-    } else {
-      tengo=new Set(poolN.filter(c=>!faltantesSet.has(c)));
-      var targetSize = n;
-    }
-    let sobres=0, repetidas=0;
-    while(tengo.size<targetSize){
-      const sobre=abrirSobrePorTipo(tipo);
-      for(const c of sobre){
-        if(!objetivo.has(c)) continue;
-        if(soloRombos && !c.split('-')[0].includes('♦')){ repetidas++; continue; }
-        if(tengo.has(c)) repetidas++; else tengo.add(c);
-      }
-      sobres++; if(sobres>5000) break;
-    }
-    resultados.push(sobres); listaRepetidas.push(repetidas);
-  }
-  const med=resultados.reduce((a,b)=>a+b,0)/resultados.length;
-  return {media:med,mediana:mediana(resultados),p90:percentil(resultados,90),p95:percentil(resultados,95),repetidas:listaRepetidas.reduce((a,b)=>a+b,0)/listaRepetidas.length,costoMedio:med*12,resultados};
-}
-function calcularCincoEscenarios(){
-  const [tipo,nStr]=document.getElementById('expansion').value.split('|');
-  const n=parseInt(nStr);
-  const sims=parseInt(document.getElementById('simulaciones').value)||1000;
-  const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
-  let faltantesRarezas = leerFaltantes();
-  if(cartasYa===0 && faltantesRarezas.length===0){
-    faltantesRarezas = EXP[tipo].pool.slice(0,n).map(id=>id.substring(0,id.lastIndexOf('-')));
-  }
-  if(cartasYa + faltantesRarezas.length !== n && !(cartasYa===0 && faltantesRarezas.length===n)){
-    document.getElementById('avisoFaltantes').innerText=`Oye bro,algo no cuadra: tienes ${cartasYa} + te faltan ${faltantesRarezas.length} = ${cartasYa+faltantesRarezas.length}, pero la colección es de ${n}. Ajusta lo que te falta.`;
-    return;
-  }
-  const esc=[
-    {titulo:'1 - UNIFORME', fn:()=>({media:benchmarkUniforme(faltantesRarezas.length),mediana:benchmarkUniforme(faltantesRarezas.length),p90:benchmarkUniforme(faltantesRarezas.length),p95:benchmarkUniforme(faltantesRarezas.length),repetidas:0,costoMedio:benchmarkUniforme(faltantesRarezas.length)*12})},
-    {titulo:'2 - SOLO ROMBOS - AZAR', fn:()=>simularEscenario(tipo,n,faltantesRarezas,sims,true)},
-    {titulo:'3 - SOLO ROMBOS - OPTIMA', fn:()=>simularEscenario(tipo,n,faltantesRarezas,sims,true)},
-    {titulo:'4 - COMPLETA - AZAR', fn:()=>simularEscenario(tipo,n,faltantesRarezas,sims,false)},
-    {titulo:'5 - COMPLETA - OPTIMA', fn:()=>simularEscenario(tipo,n,faltantesRarezas,sims,false)},
-  ];
-  let html=`<h3>${document.getElementById('expansion').selectedOptions[0].text} - ${sims} simulaciones</h3>`;
-  html+=`<table style="width:100%;border-collapse:collapse"><tr><th>Escenario</th><th>Media</th><th>Mediana</th><th>P90</th><th>P95</th><th>Repetidas</th><th>Relojes Medio (12/sobre)</th></tr>`;
-  let princ=null;
-  esc.forEach(e=>{ const r=e.fn(); if(e.titulo.includes('COMPLETA')) princ=r; html+=`<tr><td style="text-align:left"><b>${e.titulo}</b></td><td>${r.media.toFixed(2)}</td><td>${r.mediana.toFixed(2)}</td><td>${Math.round(r.p90)}</td><td>${Math.round(r.p95)}</td><td>${r.repetidas.toFixed(1)}</td><td>${Math.round(r.costoMedio).toLocaleString()}</td></tr>`; });
-  html+=`</table><div style="font-size:12px;margin-top:8px">AZAR = agarra cualquiera de los sobres. OPTIMA = agarra el sobre que más le falta. En este modelo con 1 tipo de sobre, AZAR y OPTIMA dan lo mismo, por eso se muestran los 2.</div>`;
-  document.getElementById('resultado').innerHTML=html;
-  if(princ && princ.resultados){ document.getElementById('media').textContent=Math.round(princ.media); document.getElementById('mediana').textContent=Math.round(princ.mediana); document.getElementById('p90').textContent=Math.round(princ.p90); document.getElementById('maximo').textContent=Math.max(...princ.resultados); document.getElementById('repetidas').textContent=Math.round(princ.repetidas)+' repetidas'; document.getElementById('benchmark').textContent=Math.round(benchmarkUniforme(faltantesRarezas.length))+' sobres'; document.getElementById('faltanSobres').textContent='Te faltan en promedio '+Math.round(princ.media)+' sobres más para completar tu colección.'; dibujarGrafico(princ.resultados); }
-}
+// --- CAMBIO 1: SERIE A EN TU ORDEN, PRIMERO GENES ---
+const JERARQUIA_A=["Genes Formidables","Isla Singular","Pugna Espacio Temporal","Luz Triunfal","Festival Brillante","Guardianes Celestiales","Crisis Dimensional","Arboleda de Eevee","Saber Celeste y Marino","Manantial Oculto"];
+const JERARQUIA_B=["Fuego Carmesí","Desfile de Ensueño","Encantos de Paldea","Mega Vario Color","Aura Pulsante","Impulso Paradójico","Maravillas Cotidianas","Dominador de los Cielos","Ambición del Team Rocket"];
+const SUBS={"Genes Formidables":["Pikachu","Mewtwo","Charizard"],"Isla Singular":["Mew"],"Pugna Espacio Temporal":["Dialga","Palkia"],"Luz Triunfal":["Arceus Mega"],"Festival Brillante":["Shiny"],"Guardianes Celestiales":["Solgaleo","Lunala"],"Crisis Dimensional":["Bushwall"],"Arboleda de Eevee":["Ivy"],"Saber Celeste y Marino":["Jojo","Lugia"],"Manantial Oculto":["Suicune"],"Fuego Carmesí":["Mega Charizard Y"],"Desfile de Ensueño":["Gardevoir"],"Encantos de Paldea":["Fuecoco"],"Mega Vario Color":["Mega Gengar"],"Aura Pulsante":["Mega Lucario"],"Impulso Paradójico":["Coraidon","Miraidon"],"Maravillas Cotidianas":["Snorlax"],"Dominador de los Cielos":["Rayquaza"],"Ambición del Team Rocket":["Team Rocket"]};
+const K_MAP={"Genes Formidables":3,"Isla Singular":1,"Pugna Espacio Temporal":2,"Luz Triunfal":1,"Festival Brillante":1,"Guardianes Celestiales":2,"Crisis Dimensional":1,"Arboleda de Eevee":1,"Saber Celeste y Marino":2,"Manantial Oculto":1,"Fuego Carmesí":1,"Desfile de Ensueño":1,"Encantos de Paldea":1,"Mega Vario Color":1,"Aura Pulsante":1,"Impulso Paradójico":1,"Maravillas Cotidianas":1,"Dominador de los Cielos":1,"Ambición del Team Rocket":1};
+const SERIE_A={Genes:{nombre:"Genes Formidables",K:3,N_total_unif:226,datos:{"♦":[102,50],"♦♦":[67,35],"♦♦♦":[42,14],"♦♦♦♦":[15,5],"★":[24,8],"★★":[29,10],"★★★":[3,1],"🜲":[3,3]},f_123:[100,0,0,0,0,0,0,0,0,0],f_4:[0,89.99,5,1.667,2.572,0.5,0.222,0.04,0,0],f_5:[0,59.998,20,6.667,10.286,2,0.889,0.16,0,0]},Pugna:{nombre:"Pugna Espacio Temporal",K:2,N_total_unif:155,datos:{"♦":[67,46],"♦♦":[54,34],"♦♦♦":[24,14],"♦♦♦♦":[10,5],"★":[24,12],"★★":[23,12],"★★★":[1,1],"🜲":[2,2]},f_123:[100,0,0,0,0,0,0,0,0,0],f_4:[0,89.99,5,1.667,2.572,0.5,0.222,0.04,0,0],f_5:[0,59.998,20,6.667,10.286,2,0.889,0.16,0,0]},Guardianes:{nombre:"Guardianes Celestiales",K:2,N_total_unif:183,datos:{"♦":[66,42],"♦♦":[51,31],"♦♦♦":[34,14],"♦♦♦♦":[10,5],"★":[24,11],"★★":[24,12],"★★★":[2,1],"✶":[20,10],"✶✶":[8,4],"🜲":[2,2]},f_123:[100,0,0,0,0,0,0,0,0,0],f_4:[0,89,4.952,1.667,2.572,0.5,0.222,0.04,0.71,0.332],f_5:[0,56,19.81,6.667,10.286,2,0.889,0.16,2.85,1.332]},Saber:{nombre:"Saber Celeste y Marino",K:2,N_total_unif:186,datos:{"♦":[67,44],"♦♦":[54,34],"♦♦♦":[24,14],"♦♦♦♦":[10,5],"★":[24,12],"★★":[23,14],"★★★":[1,1],"✶":[20,10],"✶✶":[8,4],"🜲":[2,2]},f_123:[100,0,0,0,0,0,0,0,0,0],f_4:[0,89,4.952,1.667,2.572,0.5,0.222,0.04,0.71,0.332],f_5:[0,56,19.81,6.667,10.286,2,0.889,0.16,2.85,1.332]}};
+const ORDEN_RAREZA=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","🜲","✶","✶✶"];
+function llenarSelects(){const sa=document.getElementById('serieA'),sb=document.getElementById('serieB'),ex=document.getElementById('expansion');sa.innerHTML='<option value="">-- Elige Serie A --</option>'+JERARQUIA_A.map(x=>`<option value="${x}">${x} - K=${K_MAP[x]}</option>`).join('');sb.innerHTML='<option value="">-- Elige Serie B --</option>'+JERARQUIA_B.map(x=>`<option value="${x}">${x} - K=${K_MAP[x]}</option>`).join('');ex.innerHTML=Object.keys(EXP).map(x=>`<option value="${x}">${x}</option>`).join('');actualizarSub('A');actualizarSub('B');}
+function actualizarSub(cual){const sel=document.getElementById(cual==='A'?'serieA':'serieB');const sub=document.getElementById(cual==='A'?'subSerieA':'subSerieB');const lista=SUBS[sel.value]||[];sub.innerHTML=lista.length?lista.map(x=>`<option value="${x}">${x}</option>`).join(''):'<option value="">-- Sin sobre --</option>';if(cual==='A')sincronizarDesdeSub();}
+function sincronizarDesdeSub(){const sa=document.getElementById('serieA').value;const sb=document.getElementById('serieB').value;let sub='';if(sa)sub=document.getElementById('subSerieA').value;else if(sb)sub=document.getElementById('subSerieB').value;if(sub&&EXP[sub])document.getElementById('expansion').value=sub;}
+function sincronizarDesdeExpansion(){const ex=document.getElementById('expansion').value;for(let serie of [...JERARQUIA_A,...JERARQUIA_B]){let lista=SUBS[serie]||[];if(lista.includes(ex)){if(JERARQUIA_A.includes(serie)){document.getElementById('serieA').value=serie;actualizarSub('A');document.getElementById('subSerieA').value=ex;}else{document.getElementById('serieB').value=serie;actualizarSub('B');document.getElementById('subSerieB').value=ex;}break;}}}
+function obtenerSetSeleccionado(){const a=document.getElementById('serieA').value,b=document.getElementById('serieB').value;if(a)return{sub:document.getElementById('subSerieA').value||'Pikachu',exp:a,K:K_MAP[a]||1};if(b)return{sub:document.getElementById('subSerieB').value||'Mega Charizard Y',exp:b,K:K_MAP[b]||1};return{sub:document.getElementById('expansion').value||'Pikachu',exp:'Genes Formidables',K:3};}
+function mediana(a){let s=[...a].sort((x,y)=>x-y);let m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function percentil(a,p){let s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*p/100))]}
+function benchmarkUniforme(n){let t=0,c=new Set();while(c.size<n){t++;c.add(Math.floor(Math.random()*n))}return t}
+function abrirSobrePorTipo(exp){const E=EXP[exp]||EXP.Pikachu;let cartas=[];for(let i=0;i<3;i++){let r=Math.random()*100;for(let [rar,cnt,lim] of E.c123){if(r<=lim){cartas.push(rar+'-'+Math.floor(Math.random()*cnt));break}}}for(let pos of [4,5]){let lista=pos===4?E.c4:E.c5;let r=Math.random()*100;for(let [rar,cnt,lim] of lista){if(r<=lim){cartas.push(rar+'-'+Math.floor(Math.random()*cnt));break}}}return cartas;}
+function dibujarGrafico(res){const cv=document.getElementById('grafico'),ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);let max=Math.max(...res),min=Math.min(...res),buckets=20,counts=new Array(buckets).fill(0);res.forEach(v=>{let b=Math.min(buckets-1,Math.floor((v-min)/(max-min+1)*buckets));counts[b]++});let mx=Math.max(...counts);ctx.fillStyle='#3B4CCA';counts.forEach((c,i)=>{let h=c/mx*200;ctx.fillRect(i*(cv.width/buckets)+2,cv.height-h-20,cv.width/buckets-4,h)});ctx.fillStyle='#000';ctx.fillText('Min:'+min,10,15);ctx.fillText('Max:'+max,100,15);}
+function simular(){const sel=obtenerSetSeleccionado();const exp=sel.sub;const Nsim=parseInt(document.getElementById('simulaciones').value)||1000;const meta=parseInt(document.getElementById('cartasMeta').value)||60;const costo=parseInt(document.getElementById('costoSobre').value)||12;let resultados=[],reps=[];for(let s=0;s<Nsim;s++){let tengo=new Set(),dup=0,sobres=0;while(tengo.size<meta){sobres++;let cs=abrirSobrePorTipo(exp);cs.forEach(c=>{if(tengo.has(c))dup++;else tengo.add(c)});if(sobres>5000)break}resultados.push(sobres);reps.push(dup)}let med=resultados.reduce((a,b)=>a+b,0)/resultados.length;document.getElementById('media').textContent=Math.round(med);document.getElementById('mediana').textContent=Math.round(mediana(resultados));document.getElementById('p90').textContent=Math.round(percentil(resultados,90));document.getElementById('maximo').textContent=Math.max(...resultados);document.getElementById('repetidas').textContent=Math.round(reps.reduce((a,b)=>a+b,0)/reps.length)+' repetidas';document.getElementById('benchmark').textContent=Math.round(benchmarkUniforme(meta))+' sobres';document.getElementById('faltanSobres').textContent=`${sel.exp} - ${exp} - Te faltan en promedio ${Math.round(med)} sobres.`;document.getElementById('resultado').innerHTML=`<div><b>${sel.exp} - ${exp}</b></div><div>Media: <b>${med.toFixed(2)}</b> Mediana: <b>${mediana(resultados).toFixed(2)}</b> P90: <b>${percentil(resultados,90)}</b> Repetidas: <b>${(reps.reduce((a,b)=>a+b,0)/reps.length).toFixed(2)}</b></div><div>Costo medio: <b>${(med*costo).toFixed(2)}</b></div>`;dibujarGrafico(resultados);return resultados;}
+function montecarlo_general_js(Nsim,politica,alcance,setKey){const map={Genes:SERIE_A.Genes,Pugna:SERIE_A.Pugna,Guardianes:SERIE_A.Guardianes,Saber:SERIE_A.Saber};const set=map[setKey]||SERIE_A.Genes;const K=set.K;const RAREZAS=Object.keys(set.datos);const N_por=RAREZAS.map(r=>set.datos[r][1]);const N_exp=RAREZAS.map(r=>set.datos[r][0]);const N_comun=RAREZAS.map((r,i)=>{if(K===1)return N_por[i];let excl=(N_exp[i]-N_por[i])/(K-1);return Math.max(0,Math.round(N_por[i]-excl))});const N_excl=N_por.map((v,i)=>v-N_comun[i]);const N_comun_total=N_comun.reduce((a,b)=>a+b,0);const N_excl_por=N_excl.reduce((a,b)=>a+b,0);const idxR=RAREZAS.map((r,i)=>r.includes('♦')?i:-1).filter(i=>i>=0);const N_comun_rombos=idxR.reduce((a,i)=>a+N_comun[i],0);const N_excl_rombos=idxR.reduce((a,i)=>a+N_excl[i],0);function sortear(f){let u=Math.random()*100,ac=0;for(let i=0;i<f.length;i++){ac+=f[i];if(u<=ac)return i}return f.length-1}let resultados=[],dups=[];for(let sim=0;sim<Nsim;sim++){let tC=new Set(),tE=new Set(),tU=new Set();let fC=alcance===2?N_comun_rombos:N_comun_total;let fE=Array(K).fill(alcance===2?N_excl_rombos:N_excl_por);let fU=set.N_total_unif;let sobres=0,dup=0,ok=false;while(!ok){sobres++;let sobre=1;if(alcance!==1){if(K===1)sobre=1;else if(politica===1)sobre=1+Math.floor(Math.random()*K);else sobre=fE.indexOf(Math.max(...fE))+1}for(let pos=1;pos<=5;pos++){if(alcance===1){let id=Math.floor(Math.random()*set.N_total_unif);if(tU.has(id))dup++;else{tU.add(id);fU--}continue}let f=pos===4?set.f_4:pos===5?set.f_5:set.f_123;let rIdx=sortear(f);let rarezaReal=pos<=3?'♦':ORDEN_RAREZA[rIdx];if(alcance===2&&!rarezaReal.includes('♦')){dup++;continue}let idx=RAREZAS.indexOf(rarezaReal);let Npor=idx>=0?N_por[idx]:0;let Ncom=idx>=0?N_comun[idx]:0;let p=Npor>0?Ncom/Npor:0;if(Math.random()<=p&&Ncom>0){let off=0;for(let k=0;k<idx;k++)off+=N_comun[k];let id='C-'+off+'-'+Math.floor(Math.random()*Ncom);if(tC.has(id))dup++;else{tC.add(id);fC--}}else{let Nex=idx>=0?N_excl[idx]:0;if(Nex===0){dup++;continue}let off=0;for(let k=0;k<idx;k++)off+=N_excl[k];let id='E-'+sobre+'-'+off+'-'+Math.floor(Math.random()*Nex);if(tE.has(id))dup++;else{tE.add(id);fE[sobre-1]--}}}if(alcance===1){if(fU===0)ok=true}else if(fC===0&&fE.reduce((a,b)=>a+b,0)===0)ok=true;if(sobres>30000)break}resultados.push(sobres);dups.push(dup)}let media=resultados.reduce((a,b)=>a+b,0)/resultados.length;let costo=parseInt(document.getElementById('costoSobre').value)||12;return{media,mediana:mediana(resultados),p90:percentil(resultados,90),p95:percentil(resultados,95),sd:Math.sqrt(resultados.reduce((a,b)=>a+(b-media)*(b-media),0)/resultados.length),repetidas:dups.reduce((a,b)=>a+b,0)/dups.length,costoMedio:media*costo,costoP90:percentil(resultados,90)*costo,costoP95:percentil(resultados,95)*costo,resultados};}
+function calcularCincoEscenarios(){const Nsim=parseInt(document.getElementById('simulaciones').value)||1000;const sel=obtenerSetSeleccionado();const K=sel.K;let key='Genes';switch(sel.exp){case "Genes Formidables":key="Genes";break;case "Pugna Espacio Temporal":key="Pugna";break;case "Guardianes Celestiales":key="Guardianes";break;case "Saber Celeste y Marino":key="Saber";break;}let escenarios;if(K===1){escenarios=[{alcance:1,politica:1,titulo:'1 - UNIFORME'},{alcance:2,politica:1,titulo:'2 - SOLO ROMBOS'},{alcance:3,politica:1,titulo:'3 - COMPLETA'}];}else{escenarios=[{alcance:1,politica:1,titulo:'1 - UNIFORME'},{alcance:2,politica:1,titulo:'2 - SOLO ROMBOS - AZAR'},{alcance:2,politica:2,titulo:'3 - SOLO ROMBOS - OPTIMA'},{alcance:3,politica:1,titulo:'4 - COMPLETA - AZAR'},{alcance:3,politica:2,titulo:'5 - COMPLETA - OPTIMA'}];}let html=`<h3>${sel.exp} - ${sel.sub} - K=${K} - ${Nsim} simulaciones</h3>`;if(K===1)html+=`<div style="font-size:12px">K=1 - 5 escenarios no aplican. Solo 3, güey.</div>`;html+=`<table><tr><th>Escenario</th><th>Media</th><th>Mediana</th><th>P90</th><th>P95</th><th>Repetidas</th><th>Costo Medio</th></tr>`;let todos=[];escenarios.forEach(esc=>{let r=montecarlo_general_js(Nsim,esc.politica,esc.alcance,key);todos.push(r);html+=`<tr><td style="text-align:left"><b>${esc.titulo}</b></td><td>${r.media.toFixed(2)}</td><td>${r.mediana.toFixed(2)}</td><td>${r.p90}</td><td>${r.p95}</td><td>${r.repetidas.toFixed(1)}</td><td>${r.costoMedio.toFixed(2)}</td></tr>`});html+=`</table>`;if(K===1)html+=`<div style="font-size:12px">K=1 - Un solo sobre, no hay AZAR / OPTIMA.</div>`;else html+=`<div style="font-size:12px">K=${K} - AZAR = agarra cualquiera de los K sobres. OPTIMA = agarra el sobre que mas le falta.</div>`;document.getElementById('resultado').innerHTML=html;let princ=todos.length>=3?todos[2]:todos[0];document.getElementById('media').textContent=Math.round(princ.media);document.getElementById('mediana').textContent=Math.round(princ.mediana);document.getElementById('p90').textContent=Math.round(princ.p90);document.getElementById('maximo').textContent=Math.max(...princ.resultados);document.getElementById('repetidas').textContent=Math.round(princ.repetidas)+' repetidas';document.getElementById('faltanSobres').textContent=`${sel.exp} - Te faltan en promedio ${Math.round(princ.media)} sobres.`;dibujarGrafico(princ.resultados);}
+function calcularPrincipal(){calcularCincoEscenarios()}
+let ultimos=[];
+function descargarCSV(){let res=simular();ultimos=res;let csv='Simulacion,Sobres\n';res.forEach((v,i)=>csv+=(i+1)+','+v+'\n');let a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='resultados_montecarlo.csv';a.click();}
+llenarSelects();
 </script>
-<!-- Botón de Ko-fi -->
-<a href="https://ko-fi.com/sasukeloco2313" target="_blank" rel="noopener"
-   style="position: fixed; bottom: 16px; right: 16px; background: #FF5E5B; color: #fff; padding: 12px 16px; border-radius: 999px; font-weight: bold; font-size: 14px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 99;">☕ Apóyame en Ko-fi</a>
 </body>
 </html>
