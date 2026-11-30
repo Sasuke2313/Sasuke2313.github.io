@@ -15,6 +15,7 @@
   select,input[type="number"]{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:8px;font-size:15px;box-sizing:border-box}
   button{width:100%;padding:13px;margin-top:20px;background:#e3350d;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
   button:hover{background:#1B4332}
+  button:disabled{opacity:.6;cursor:wait}
   #faltanSobres{margin-top:12px;padding:12px;background:#FFF3CD;border:1px solid #FFD60A;border-radius:10px;font-weight:bold;text-align:center;font-size:17px;color:#333}
   #resultado{margin-top:15px;background:#E8F5E9;border-radius:10px;padding:15px;font-size:14px;line-height:1.6}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
@@ -57,7 +58,7 @@
   <div style="font-size:13px;color:#666">Pon cuántas te faltan de cada rareza. Ej: si te faltan 2 de ♦♦♦, pon 2 ahí.</div>
   <div id="faltantes"></div>
   <div id="avisoFaltantes" class="aviso"></div>
-  <button onclick="simular()">CALCULAR</button>
+  <button id="btnCalcular" onclick="simular()">CALCULAR</button>
   <div id="faltanSobres">Aquí te voy a decir cuántos sobres te faltan para completar tu colección.</div>
   <div class="stats">
     <div class="stat"><span>Media (promedio)</span><b id="media">-</b></div>
@@ -198,7 +199,10 @@ function leerFaltantes(){
 }
 selExp.addEventListener('change', generarInputsFaltantes);
 generarInputsFaltantes();
-function simular(){
+async function simular(){
+  const btn=document.getElementById('btnCalcular');
+  btn.disabled=true; btn.textContent='CALCULANDO...';
+  try{
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
   const escenario=document.getElementById('escenario').value;
@@ -236,6 +240,10 @@ if(cartasYa === 0 && totalFaltantes === 0){
   poolN.forEach(id=>{ const r=id.split('-')[0]; if(!poolPorRareza[r]) poolPorRareza[r]=[]; poolPorRareza[r].push(id); });
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
+    if(s%5===0){
+      document.getElementById('faltanSobres').textContent='Calculando... '+s+' / '+sims+' sims, no cierres la pestaña';
+      await new Promise(r=>setTimeout(r,0));
+    }
     const faltantesSet=new Set();
     faltantesRarezas.forEach(r=>{
       const opciones=(poolPorRareza[r]||[]).filter(c=>!faltantesSet.has(c));
@@ -292,6 +300,9 @@ if(cartasYa === 0 && totalFaltantes === 0){
   '<div style="margin-bottom:12px">En promedio necesitas <b>' + Math.round(med) + ' sobres para completar tu colección.</b> Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesMedia + ' relojes</b> en promedio. Te faltan <b>' + Math.round(medn) + ' sobres</b> en el 50% de los casos. Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesMediana + ' relojes</b> en la mediana. En el 90% de los casos necesitas <b>' + Math.round(p90) + ' sobres</b> o menos. Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesP90 + ' relojes</b> en el P90.</div>' +
   '<div>Si Todas las cartas salieran igual (sin rarezas), solo necesitarías <b>' + Math.round(bench) + ' sobres</b>. Pero como las raras salen menos, necesitas más. <b>' + textoDif + '</b></div>';
   dibujarGrafico(resultados.map(v => v * k));
+  } finally {
+    btn.disabled=false; btn.textContent='CALCULAR';
+  }
 }
 </script>
 <a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:16px;right:16px;background:#FF5E5B;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:99">☕ Invitame un Cafe</a>
