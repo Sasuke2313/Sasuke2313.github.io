@@ -35,6 +35,12 @@
   .fal span{flex:1;font-size:14px;color:#333}
   .fal input{width:80px!important;text-align:center;margin:0!important}
   .aviso{margin-top:8px;color:#b45309;font-size:13px;font-weight:bold}
+  .esc-wrap{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .esc-wrap.show{display:grid}
+  .esc-box{background:#E8F5E9;border:2px solid transparent;border-radius:10px;padding:12px;text-align:center;cursor:pointer}
+  .esc-box span{display:block;color:#555;font-size:12px}
+  .esc-box b{display:block;font-size:16px;margin-top:4px;color:#111}
+  .esc-box.active{border-color:#e3350d;background:#FFF3CD}
   @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.stats2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -45,11 +51,13 @@
   <div class="subtitle">¿Cuántos sobres necesitas para completar una expansion?</div>
   <label for="expansion">Elige tu expansión:</label>
   <select id="expansion"></select>
-  <label for="escenario">Escenario:</label>
-  <select id="escenario">
-    <option value="azar">Al Azar (real, con mala suerte)</option>
-    <option value="optimo">Óptimo (sin repetidas, pero respetando rareza)</option>
-  </select>
+  <div id="escenarioWrap">
+    <label>Escenario:</label>
+    <div class="esc-wrap" id="escWrap">
+      <div class="esc-box active" id="boxAzar"><b>🎲 Al Azar</b><span>Real, con mala suerte</span></div>
+      <div class="esc-box" id="boxOptimo"><b>✨ Óptimo</b><span>Sin repetidas, pero respetando rareza</span></div>
+    </div>
+  </div>
   <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
   <input type="number" id="simulaciones" value="100" min="10" max="10000">
   <label for="cartasQueTengo">¿Cuántas cartas diferentes ya tienes? (opcional):</label>
@@ -134,7 +142,6 @@ function sortearRareza(lista){
   for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
   return lista[lista.length-1][0];
 }
-// CORREGIDO: sortea del mismo pool que incluye los extras, por eso ya salen las -x
 function abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo){
   const e=EXP[tipo];
   const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
@@ -144,7 +151,6 @@ function abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo){
     const candidatas=poolPorRareza[rareza]||[];
     if(!candidatas.length) continue;
     if(esOptimo){
-      // Óptimo CORREGIDO: respeta rareza, pero si te sale esa rareza te da una que te falta
       const faltDeEsaRareza=candidatas.filter(c=>faltantesSet.has(c)&&!tengo.has(c));
       if(faltDeEsaRareza.length) sobre.push(faltDeEsaRareza[Math.floor(Math.random()*faltDeEsaRareza.length)]);
       else sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
@@ -161,22 +167,35 @@ const OPCIONES=[
 ["Megavariocolor","Megavariocolor",69,87],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,95],
 ["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96]
 ];
-// CORREGIDO: k ya no multiplica. Genes no es x3, abres 1 sobre a la vez.
 function getK(tipo){ return 1; }
 function getPool(tipo, cant){
   const base = EXP[tipo].pool;
   if(cant <= base.length) return base.slice(0, cant);
   const falta = cant - base.length;
   const extras = [];
-  // CORREGIDO: NUNCA inventar 👑. En Genes solo hay 3 👑 reales.
-  // Los 59 extras de Todas son ★ / ★★ / ★★★ / ✨ / ✨✨ secretas.
-  const rarezasExtra = ["★","★★","★★★","✨","✨✨"];
+  const sorteables = new Set([...EXP[tipo].c4.map(x=>x[0]), ...EXP[tipo].c5.map(x=>x[0])]);
+  const rarezasExtra = ["★","★★","★★★","✨","✨✨"].filter(r=>sorteables.has(r) && r!=="👑");
+  const lista = rarezasExtra.length ? rarezasExtra : ["★","★★","★★★"];
   for(let i = 0; i < falta; i++){
-    const r = rarezasExtra[i % rarezasExtra.length];
+    const r = lista[i % lista.length];
     extras.push(r + "-x" + i);
   }
   return [...base, ...extras];
 }
+// SOLO ESTAS 4 TIENEN ESCENARIO, Y COMO CUADROS, NO DESPLEGABLE
+const CON_ESCENARIO = ["Genes","Pugna","Guardianes","Saber"];
+let escenarioActual = "azar";
+function actualizarEscenarioUI(){
+  const [tipo] = document.getElementById('expansion').value.split('|');
+  const show = CON_ESCENARIO.includes(tipo);
+  document.getElementById('escenarioWrap').style.display = show ? "block" : "none";
+  document.getElementById('escWrap').classList.toggle("show", show);
+  if(!show) escenarioActual = "azar";
+  document.getElementById('boxAzar').classList.toggle("active", escenarioActual==="azar");
+  document.getElementById('boxOptimo').classList.toggle("active", escenarioActual==="optimo");
+}
+document.getElementById('boxAzar').onclick = ()=>{ escenarioActual="azar"; actualizarEscenarioUI(); };
+document.getElementById('boxOptimo').onclick = ()=>{ escenarioActual="optimo"; actualizarEscenarioUI(); };
 const selExp=document.getElementById("expansion");
 selExp.innerHTML=OPCIONES.map(([tipo,nombre,col,total])=>
   `<option value="${tipo}|${col}">${nombre} - "Colección Completa" (${col} cartas)</option><option value="${tipo}|${total}">${nombre} - Todas - 100% Completa (${total} cartas)</option>`
@@ -195,13 +214,13 @@ function generarInputsFaltantes(){
     div.innerHTML+=`<div class="fal"><span>${r} (hay ${conteo[r]} en esta colección)</span><input type="number" min="0" max="${conteo[r]}" value="0" data-rareza="${r}"></div>`;
   });
   document.getElementById('avisoFaltantes').innerText='';
+  actualizarEscenarioUI();
 }
 function leerFaltantes(){
   let arr=[];
   document.querySelectorAll('#faltantes input').forEach(inp=>{
     let num=parseInt(inp.value)||0;
     const max=parseInt(inp.max)||999;
-    // Clamp por seguridad: no puedes pedir más de las que existen
     if(num>max){ num=max; inp.value=max; }
     const r=inp.dataset.rareza;
     for(let i=0;i<num;i++) arr.push(r);
@@ -216,7 +235,7 @@ async function simular(){
   try{
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
-  const escenario=document.getElementById('escenario').value;
+  const escenario=escenarioActual;
   const simsInput=parseInt(document.getElementById('simulaciones').value)||100;
   const sims=(n>230) ? Math.min(simsInput,50) : simsInput;
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
