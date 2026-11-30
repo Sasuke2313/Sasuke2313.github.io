@@ -54,8 +54,8 @@
   <div id="escenarioWrap">
     <label>Escenario:</label>
     <div class="esc-wrap" id="escWrap">
-      <div class="esc-box active" id="boxAzar"><b>🎲 Al Azar</b><span>Real, con mala suerte</span></div>
-      <div class="esc-box" id="boxOptimo"><b>✨ Óptimo</b><span>Sin repetidas, pero respetando rareza</span></div>
+      <div class="esc-box active" id="boxAzar"><b>🎲 Al Azar</b><span>El mono elige el sobre a ciegas</span></div>
+      <div class="esc-box" id="boxOptimo"><b>✨ Óptimo</b><span>Abres el sobre que más te falta</span></div>
     </div>
   </div>
   <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
@@ -137,12 +137,31 @@ for(const k in EXP){
   }
   EXP[k].pool=pool;
 }
+// === MONO Y SU MONTAÑA: cada expansión tiene sus sobres / montañas ===
+const PACKS = {
+  Genes:["Charizard","Pikachu","Mewtwo"],
+  Pugna:["Dialga","Palkia"],
+  Guardianes:["Solgaleo","Lunala"],
+  Saber:["Ho-Oh","Lugia","Suicune"]
+};
+function construirPacks(tipo, poolN){
+  const nombres = PACKS[tipo] || ["Único"];
+  const packs = nombres.map(()=>[]);
+  poolN.forEach((id, idx)=>{ packs[idx % packs.length].push(id); });
+  // poolPorRareza por cada pack
+  return packs.map((lista)=>{
+    const porRareza={};
+    lista.forEach(id=>{ const r=id.split('-')[0]; (porRareza[r]=porRareza[r]||[]).push(id); });
+    return {nombre:"", cartas:lista, porRareza};
+  }).map((p,i)=>({...p, nombre:nombres[i]}));
+}
 function sortearRareza(lista){
   const r=Math.random()*100;
   for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
   return lista[lista.length-1][0];
 }
-function abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo){
+// Ahora abrirSobre ya NO hace magia sin repetidas. Solo sortea rareza y carta del pack que le pases.
+function abrirSobre(tipo, poolPorRareza){
   const e=EXP[tipo];
   const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
   const sobre=[];
@@ -150,13 +169,7 @@ function abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo){
     const rareza=sortearRareza(lista);
     const candidatas=poolPorRareza[rareza]||[];
     if(!candidatas.length) continue;
-    if(esOptimo){
-      const faltDeEsaRareza=candidatas.filter(c=>faltantesSet.has(c)&&!tengo.has(c));
-      if(faltDeEsaRareza.length) sobre.push(faltDeEsaRareza[Math.floor(Math.random()*faltDeEsaRareza.length)]);
-      else sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
-    } else {
-      sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
-    }
+    sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
   }
   return sobre;
 }
@@ -268,6 +281,8 @@ if(cartasYa === 0 && totalFaltantes === 0){
   const poolN=getPool(tipo, n);
   const poolPorRareza={};
   poolN.forEach(id=>{ const r=id.split('-')[0]; if(!poolPorRareza[r]) poolPorRareza[r]=[]; poolPorRareza[r].push(id); });
+  // Montaña de sobres: repartimos las cartas entre los packs de la expansión
+  const packs = construirPacks(tipo, poolN);
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
     if(s%5===0){
@@ -287,10 +302,25 @@ if(cartasYa === 0 && totalFaltantes === 0){
     let sobres=0, repetidas=0;
     const esOptimo = (escenario==="optimo");
     while(tengo.size<n){
-      const sobre=abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo);
+      // ELEGIR SOBRE:
+      let packIdx=0;
+      if(esOptimo){
+        // ÓPTIMO: abres el sobre que más te falta
+        let mejor=-1, mejores=[];
+        packs.forEach((p,idx)=>{
+          const faltEnEstePack = p.cartas.filter(c=>faltantesSet.has(c) && !tengo.has(c)).length;
+          if(faltEnEstePack>mejor){ mejor=faltEnEstePack; mejores=[idx]; }
+          else if(faltEnEstePack===mejor){ mejores.push(idx); }
+        });
+        packIdx = mejores[Math.floor(Math.random()*mejores.length)];
+      } else {
+        // AL AZAR: el mono elige a ciegas de la montaña
+        packIdx = Math.floor(Math.random()*packs.length);
+      }
+      const sobre=abrirSobre(tipo, packs[packIdx].porRareza);
       for(const c of sobre){
         if(!objetivo.has(c)) continue;
-        if(tengo.has(c)){ if(!esOptimo) repetidas++; }
+        if(tengo.has(c)){ repetidas++; }
         else tengo.add(c);
       }
       sobres++;
