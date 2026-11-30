@@ -41,6 +41,11 @@
   .esc-box span{display:block;color:#555;font-size:12px}
   .esc-box b{display:block;font-size:16px;margin-top:4px;color:#111}
   .esc-box.active{border-color:#e3350d;background:#FFF3CD}
+  .relojes-box{background:#FFCB05;border:2px solid #E8A800;border-radius:12px;padding:14px 16px;margin:14px 0;color:#111}
+  .relojes-box b.titulo{display:block;font-size:16px;margin-bottom:8px}
+  .relojes-box ul{list-style:none;margin:0;padding:0}
+  .relojes-box li{padding:6px 0;border-top:1px dashed rgba(0,0,0,.2);font-size:15px}
+  .relojes-box li:first-child{border-top:none}
   @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.stats2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -137,30 +142,27 @@ for(const k in EXP){
   }
   EXP[k].pool=pool;
 }
-// === MONO Y SU MONTAÑA: cada expansión tiene sus sobres / montañas ===
 const PACKS = {
   Genes:["Charizard","Pikachu","Mewtwo"],
   Pugna:["Dialga","Palkia"],
   Guardianes:["Solgaleo","Lunala"],
   Saber:["Ho-Oh","Lugia","Suicune"]
 };
-function construirPacks(tipo, poolN){
+function construirPacks(tipo, poolN, poolPorRarezaCompleto){
   const nombres = PACKS[tipo] || ["Único"];
   const packs = nombres.map(()=>[]);
   poolN.forEach((id, idx)=>{ packs[idx % packs.length].push(id); });
-  // poolPorRareza por cada pack
-  return packs.map((lista)=>{
-    const porRareza={};
-    lista.forEach(id=>{ const r=id.split('-')[0]; (porRareza[r]=porRareza[r]||[]).push(id); });
-    return {nombre:"", cartas:lista, porRareza};
-  }).map((p,i)=>({...p, nombre:nombres[i]}));
+  return packs.map((lista,i)=>({
+    nombre:nombres[i],
+    cartas:lista,
+    porRareza:poolPorRarezaCompleto
+  }));
 }
 function sortearRareza(lista){
   const r=Math.random()*100;
   for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
   return lista[lista.length-1][0];
 }
-// Ahora abrirSobre ya NO hace magia sin repetidas. Solo sortea rareza y carta del pack que le pases.
 function abrirSobre(tipo, poolPorRareza){
   const e=EXP[tipo];
   const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
@@ -195,7 +197,6 @@ function getPool(tipo, cant){
   }
   return [...base, ...extras];
 }
-// SOLO ESTAS 4 TIENEN ESCENARIO, Y COMO CUADROS, NO DESPLEGABLE
 const CON_ESCENARIO = ["Genes","Pugna","Guardianes","Saber"];
 let escenarioActual = "azar";
 function actualizarEscenarioUI(){
@@ -281,8 +282,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
   const poolN=getPool(tipo, n);
   const poolPorRareza={};
   poolN.forEach(id=>{ const r=id.split('-')[0]; if(!poolPorRareza[r]) poolPorRareza[r]=[]; poolPorRareza[r].push(id); });
-  // Montaña de sobres: repartimos las cartas entre los packs de la expansión
-  const packs = construirPacks(tipo, poolN);
+  const packs = construirPacks(tipo, poolN, poolPorRareza);
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
     if(s%5===0){
@@ -302,10 +302,8 @@ if(cartasYa === 0 && totalFaltantes === 0){
     let sobres=0, repetidas=0;
     const esOptimo = (escenario==="optimo");
     while(tengo.size<n){
-      // ELEGIR SOBRE:
       let packIdx=0;
       if(esOptimo){
-        // ÓPTIMO: abres el sobre que más te falta
         let mejor=-1, mejores=[];
         packs.forEach((p,idx)=>{
           const faltEnEstePack = p.cartas.filter(c=>faltantesSet.has(c) && !tengo.has(c)).length;
@@ -314,7 +312,6 @@ if(cartasYa === 0 && totalFaltantes === 0){
         });
         packIdx = mejores[Math.floor(Math.random()*mejores.length)];
       } else {
-        // AL AZAR: el mono elige a ciegas de la montaña
         packIdx = Math.floor(Math.random()*packs.length);
       }
       const sobre=abrirSobre(tipo, packs[packIdx].porRareza);
@@ -351,7 +348,11 @@ if(cartasYa === 0 && totalFaltantes === 0){
     : 'o sea que te ahorras ' + Math.abs(dif) + ' sobres porque solo te faltan las raras.';
   document.getElementById('resultado').innerHTML =
   '<div style="margin-bottom:12px"><b>Resultado:</b> Te faltan <b>' + totalFaltantes + ' carta(s): ' + faltantesRarezas.join(', ') + '</b>.</div>' +
-  '<div style="margin-bottom:12px">En promedio necesitas <b>' + Math.round(med) + ' sobres para completar tu colección.</b> Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesMedia + ' relojes</b> en promedio. Te faltan <b>' + Math.round(medn) + ' sobres</b> en el 50% de los casos. Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesMediana + ' relojes</b> en la mediana. En el 90% de los casos necesitas <b>' + Math.round(p90) + ' sobres</b> o menos. Si cada sobre te cuesta 12 relojes de arena, vas a necesitar <b>' + relojesP90 + ' relojes</b> en el P90.</div>' +
+  '<div class="relojes-box"><b class="titulo">⏳ Relojes de arena que vas a necesitar</b><ul>' +
+  '<li>⏳ Promedio: <b>' + Math.round(med) + ' sobres</b> = <b>' + relojesMedia + ' relojes</b></li>' +
+  '<li>⏳ Mediana (50% de los casos): <b>' + Math.round(medn) + ' sobres</b> = <b>' + relojesMediana + ' relojes</b></li>' +
+  '<li>⏳ P90 (90% de los casos): <b>' + Math.round(p90) + ' sobres</b> o menos = <b>' + relojesP90 + ' relojes</b></li>' +
+  '</ul></div>' +
   '<div>Si Todas las cartas salieran igual (sin rarezas), solo necesitarías <b>' + Math.round(bench) + ' sobres</b>. Pero como las raras salen menos, necesitas más. <b>' + textoDif + '</b></div>';
   dibujarGrafico(resultados.map(v => v * k));
   } finally {
