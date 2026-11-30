@@ -44,6 +44,11 @@
   <div class="subtitle">¿Cuántos sobres necesitas para completar una expansion?</div>
   <label for="expansion">Elige tu expansión:</label>
   <select id="expansion"></select>
+  <label for="escenario">Escenario:</label>
+  <select id="escenario">
+    <option value="azar">Al Azar (real, con mala suerte)</option>
+    <option value="optimo">Óptimo (sin mala suerte, cada sobre te da lo que te falta)</option>
+  </select>
   <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
   <input type="number" id="simulaciones" value="1000" min="10" max="10000">
   <label for="cartasQueTengo">¿Cuántas cartas diferentes ya tienes? (opcional):</label>
@@ -196,7 +201,9 @@ generarInputsFaltantes();
 function simular(){
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
-  const sims=parseInt(document.getElementById('simulaciones').value)||1000;
+  const escenario=document.getElementById('escenario').value;
+  const simsInput=parseInt(document.getElementById('simulaciones').value)||1000;
+  const sims=(n>230) ? Math.min(simsInput,50) : simsInput;
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
   let faltantesRarezas = leerFaltantes();
   let totalFaltantes = faltantesRarezas.length;
@@ -225,13 +232,13 @@ if(cartasYa === 0 && totalFaltantes === 0){
   document.getElementById('avisoFaltantes').innerText='';
   const objetivo=new Set(getPool(tipo, n));
   const poolN=getPool(tipo, n);
+  const poolPorRareza={};
+  poolN.forEach(id=>{ const r=id.split('-')[0]; if(!poolPorRareza[r]) poolPorRareza[r]=[]; poolPorRareza[r].push(id); });
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
-    const porRareza={};
-    poolN.forEach(id=>{ const r=id.split('-')[0]; if(!porRareza[r]) porRareza[r]=[]; porRareza[r].push(id); });
     const faltantesSet=new Set();
     faltantesRarezas.forEach(r=>{
-      const opciones=(porRareza[r]||[]).filter(c=>!faltantesSet.has(c));
+      const opciones=(poolPorRareza[r]||[]).filter(c=>!faltantesSet.has(c));
       if(opciones.length){
         const elegida=opciones[Math.floor(Math.random()*opciones.length)];
         faltantesSet.add(elegida);
@@ -241,13 +248,20 @@ if(cartasYa === 0 && totalFaltantes === 0){
     const tengo=new Set(base);
     let sobres=0, repetidas=0;
     while(tengo.size<n){
-      const sobre=abrirSobrePorTipo(tipo);
-      for(const c of sobre){
-        if(!objetivo.has(c)) continue;
-        if(tengo.has(c)) repetidas++;
-        else tengo.add(c);
+      if(escenario==="optimo"){
+        const faltAhora=[...faltantesSet].filter(c=>!tengo.has(c));
+        const cuantos=Math.min(5,faltAhora.length);
+        for(let i=0;i<cuantos;i++) tengo.add(faltAhora[i]);
+        sobres++;
+      } else {
+        const sobre=abrirSobrePorTipo(tipo);
+        for(const c of sobre){
+          if(!objetivo.has(c)) continue;
+          if(tengo.has(c)) repetidas++;
+          else tengo.add(c);
+        }
+        sobres++;
       }
-      sobres++;
       if(sobres>50000) break;
     }
     resultados.push(sobres);
@@ -268,7 +282,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
   document.getElementById('maximo').textContent=max;
   document.getElementById('repetidas').textContent=Math.round(promRepetidas)+' repetidas';
   document.getElementById('benchmark').textContent=Math.round(bench)+' sobres';
-  document.getElementById('faltanSobres').textContent='Te faltan en promedio '+Math.round(med)+' sobres más para completar tu colección.';
+  document.getElementById('faltanSobres').textContent='Te faltan en promedio '+Math.round(med)+' sobres más para completar tu colección. ['+ (escenario==="optimo" ? "Escenario Óptimo" : "Escenario Al Azar") +']';
   const dif = Math.round(med) - Math.round(bench);
   const textoDif = dif >= 0
     ? 'o sea ' + dif + ' sobres más por culpa de las raras.'
