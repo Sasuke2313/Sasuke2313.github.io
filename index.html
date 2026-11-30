@@ -69,12 +69,10 @@
   <div id="resultado"></div>
   <div class="author">Christian Lagunes - Licencia MIT</div>
 </div>
-
 <script>
 const mediana = arr => { const s=[...arr].sort((a,b)=>a-b), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
 const percentil = (arr,p) => { const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length*p/100)]; };
 const benchmarkUniforme = n => { let h=0; for(let i=1;i<=n;i++) h+=1/i; return (n*h)/5; };
-
 function dibujarGrafico(datos){
   const c=document.getElementById('grafico'), ctx=c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height);
@@ -91,8 +89,6 @@ function dibujarGrafico(datos){
   ctx.fillStyle='#000'; ctx.font='12px Arial';
   ctx.fillText(min+' sobres',5,c.height-5); ctx.fillText(max+' sobres',c.width-80,c.height-5);
 }
-
-// ===== EXP =====
 const EXP = {
   Genes:{c123:[["♦",150,100]],c4:[["♦♦",35,89.99],["♦♦♦",14,5],["♦♦♦♦",5,1.667],["★",8,2.572],["★★",10,0.5],["★★★",1,0.222],["👑",3,0.04]],c5:[["♦♦",35,59.998],["♦♦♦",14,20],["♦♦♦♦",5,6.667],["★",8,10.286],["★★",10,2],["★★★",1,0.889],["👑",3,0.16]]},
   Isla:{c123:[["♦",32,61.48],["♦♦",28,30.83],["♦♦♦",4,7.07],["♦♦♦♦",4,0.62]],c4:[["♦♦",28,80.22],["♦♦♦",4,15.8],["♦♦♦♦",4,3.05],["★",11,0.76],["★★",6,0.15],["★★★",1,0.02]],c5:[["♦♦",28,46.15],["♦♦♦",4,28.85],["♦♦♦♦",4,14.36],["★",11,9.0],["★★",6,1.54],["★★★",1,0.10]]},
@@ -114,14 +110,11 @@ const EXP = {
   Dominador:{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",22,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",22,2],["★★★",2,0.889],["👑",2,0.16]]},
   Rocket:{c123:[["♦",32,100]],c4:[["♦♦",26,89.99],["♦♦♦",8,5],["♦♦♦♦",6,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",26,59.998],["♦♦♦",8,20],["♦♦♦♦",6,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]}
 };
-
-// Pre-calcula acumuladas una sola vez, güey. Así no suma en cada sorteo.
 for(const k in EXP){
   for(const slot of ['c123','c4','c5']){
     let acum=0;
     EXP[k][slot]=EXP[k][slot].map(([rare,count,total])=>{ acum+=total; return [rare,count,acum]; });
   }
-  // Pool ordenado: c123 + c4 + c5 sin duplicar. Así sabemos cuáles son las primeras n.
   const seen=new Set(), pool=[];
   for(const slot of ['c123','c4','c5']){
     for(const [rare,count] of EXP[k][slot]){
@@ -130,7 +123,6 @@ for(const k in EXP){
   }
   EXP[k].pool=pool;
 }
-
 function sortearCarta(lista){
   const r=Math.random()*100;
   for(let i=0;i<lista.length;i++){
@@ -150,42 +142,37 @@ function abrirSobreSegunN(n,tipo){
   if(n===72||n===111) return abrirSobrePorTipo('Festival');
   return abrirSobrePorTipo('Isla');
 }
-
-// ===== OPCIONES =====
 const OPCIONES=[
-["Genes","Genes Formidables",226,226],["Isla","Isla Singular",68,68],["Pugna","Pugna Espacio Temporal",155,155],["Luz","Luz Triunfal",75,75],["Festival","Festival Brillante",70,70],
-["Guardianes","Guardianes Celestiales",161,161],["Crisis","Crisis Dimensional",69,69],["Eevee","Arboleda de Eevee",68,68],["Saber","Saber Celeste y Marino",155,155],
-["Fuego","Fuego Carmesi",68,68],["Desfile","Desfile de Ensueño",83,83],["Encantos","Encantos de Paldea",85,85],
-["Megavariocolor","Megavariocolor",69,69],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,74],
-["Maravillas","Maravillas Cotidianas",68,68],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,72]
+["Genes","Genes Formidables",226,285],["Isla","Isla Singular",68,86],["Pugna","Pugna Espacio Temporal",155,205],["Luz","Luz Triunfal",75,96],["Festival","Festival Brillante",70,70],
+["Guardianes","Guardianes Celestiales",161,241],["Crisis","Crisis Dimensional",69,103],["Eevee","Arboleda de Eevee",68,107],["Saber","Saber Celeste y Marino",155,233],
+["Fuego","Fuego Carmesi",68,88],["Desfile","Desfile de Ensueño",83,83],["Encantos","Encantos de Paldea",85,117],
+["Megavariocolor","Megavariocolor",69,87],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,95],
+["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96]
 ];
-// ===== K - CUANTOS TIPOS DE SOBRE TIENE CADA EXPANSION =====
-// Genes = 3 (Mewtwo / Charizard / Pikachu)
-// Pugna, Guardianes, Saber = 2
-// Las demas = 1 (por el || 1 en getK)
-const K = {
-  Genes: 3,
-  Pugna: 2,
-  Guardianes: 2,
-  Saber: 2
-};
-function getK(tipo){
-  return K[tipo] || 1;
+const K = { Genes: 3, Pugna: 2, Guardianes: 2, Saber: 2 };
+function getK(tipo){ return K[tipo] || 1; }
+function getPool(tipo, cant){
+  const base = EXP[tipo].pool;
+  if(cant <= base.length) return base.slice(0, cant);
+  const falta = cant - base.length;
+  const extras = [];
+  const rarezasExtra = ["★","★★","★★★","✨","✨✨","👑"];
+  for(let i = 0; i < falta; i++){
+    const r = rarezasExtra[i % rarezasExtra.length];
+    extras.push(r + "-x" + i);
+  }
+  return [...base, ...extras];
 }
 const selExp=document.getElementById("expansion");
 selExp.innerHTML=OPCIONES.map(([tipo,nombre,col,total])=>
   `<option value="${tipo}|${col}">${nombre} - "Colección Completa" (${col} cartas)</option><option value="${tipo}|${total}">${nombre} - Todas - 100% Completa (${total} cartas)</option>`
 ).join("");
-
-// ===== ¿QUÉ RAREZA TE FALTA? =====
-// Genera un input por cada rareza que existe en esa colección (n).
-// Ej: Dominador 155 -> ♦, ♦♦, ♦♦♦, etc. con su max.
 function generarInputsFaltantes(){
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
-  const poolN=EXP[tipo].pool.slice(0,n);
+  const pool = getPool(tipo, n);
   const conteo={};
-  poolN.forEach(id=>{ const r=id.split('-')[0]; conteo[r]=(conteo[r]||0)+1; });
+  pool.forEach(id=>{ const r=id.split('-')[0]; conteo[r]=(conteo[r]||0)+1; });
   const orden=["♦","♦♦","♦♦♦","♦♦♦♦","★","★★","★★★","✨","✨✨","👑"];
   const div=document.getElementById('faltantes');
   div.innerHTML='';
@@ -206,7 +193,6 @@ function leerFaltantes(){
 }
 selExp.addEventListener('change', generarInputsFaltantes);
 generarInputsFaltantes();
-
 function simular(){
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
@@ -214,26 +200,19 @@ function simular(){
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
   let faltantesRarezas = leerFaltantes();
   let totalFaltantes = faltantesRarezas.length;
-// Caso primera vez: tienes 0 y no pusiste nada
 if(cartasYa === 0 && totalFaltantes === 0){
-  const poolCompleto = EXP[tipo].pool.slice(0, n);
-
-  // El pool guarda "rareza-numero", ej "♦-0". Sacamos solo la rareza
-  faltantesRarezas = poolCompleto.map(id => id.substring(0, id.lastIndexOf('-')));
+  const poolCompleto = getPool(tipo, n);
+  faltantesRarezas = poolCompleto.map(id => id.split('-')[0]);
   totalFaltantes = faltantesRarezas.length;
-
-  // Llenamos los cuadritos para que el usuario vea 32, 28, 4, 4
   const conteo = {};
   for(let r of faltantesRarezas) conteo[r] = (conteo[r] || 0) + 1;
   for(let r in conteo){
     const inp = document.querySelector('#faltantes input[data-rareza="'+r+'"]');
     if(inp) inp.value = conteo[r];
   }
-
   const avisoEl = document.getElementById('avisoFaltantes');
   if(avisoEl) avisoEl.innerText = 'Empezando de cero, calculamos con la colección completa: ' + n + ' cartas.';
 }
-  // Validación: tienes + faltan debe ser = n.
   if(cartasYa + totalFaltantes !== n){
     document.getElementById('avisoFaltantes').innerText=`Oye bro,algo  no cuadra: tienes ${cartasYa} + te faltan ${totalFaltantes} = ${cartasYa+totalFaltantes}, pero la colección es de ${n}. Ajusta lo que te falta.`;
     return;
@@ -244,15 +223,10 @@ if(cartasYa === 0 && totalFaltantes === 0){
     return;
   }
   document.getElementById('avisoFaltantes').innerText='';
-
-  // El objetivo son las primeras n cartas del pool, no números.
-  const objetivo=new Set(EXP[tipo].pool.slice(0,n));
-  const poolN=EXP[tipo].pool.slice(0,n);
-
+  const objetivo=new Set(getPool(tipo, n));
+  const poolN=getPool(tipo, n);
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
-    // Elegimos al azar QUÉ cartas específicas te faltan dentro de esa rareza.
-    // Ej: si te faltan 2 de ♦♦♦, elegimos 2 random de las 8 de ♦♦♦. No las últimas.
     const porRareza={};
     poolN.forEach(id=>{ const r=id.split('-')[0]; if(!porRareza[r]) porRareza[r]=[]; porRareza[r].push(id); });
     const faltantesSet=new Set();
@@ -264,13 +238,12 @@ if(cartasYa === 0 && totalFaltantes === 0){
       }
     });
     const base=poolN.filter(c=>!faltantesSet.has(c));
-
     const tengo=new Set(base);
     let sobres=0, repetidas=0;
     while(tengo.size<n){
       const sobre=abrirSobrePorTipo(tipo);
       for(const c of sobre){
-        if(!objetivo.has(c)) continue; // carta que no cuenta para esta colección.
+        if(!objetivo.has(c)) continue;
         if(tengo.has(c)) repetidas++;
         else tengo.add(c);
       }
@@ -280,7 +253,6 @@ if(cartasYa === 0 && totalFaltantes === 0){
     resultados.push(sobres);
     listaRepetidas.push(repetidas);
   }
-
   const k = getK(tipo);
   const med=resultados.reduce((a,b)=>a+b,0)/resultados.length * k;
   const medn=mediana(resultados) * k, p90=percentil(resultados,90) * k, max=Math.max(...resultados) * k;
@@ -290,7 +262,6 @@ if(cartasYa === 0 && totalFaltantes === 0){
   const relojesMedia = Math.round(med) * RELOJES_POR_SOBRE;
   const relojesMediana = Math.round(medn) * RELOJES_POR_SOBRE;
   const relojesP90 = Math.round(p90) * RELOJES_POR_SOBRE;
-
   document.getElementById('media').textContent=Math.round(med);
   document.getElementById('mediana').textContent=Math.round(medn);
   document.getElementById('p90').textContent=Math.round(p90);
@@ -309,6 +280,6 @@ if(cartasYa === 0 && totalFaltantes === 0){
   dibujarGrafico(resultados.map(v => v * k));
 }
 </script>
-<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:16px;right:16px;background:#FF5E5B;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:99">☕ Apoyar con un coffee</a>
+<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:16px;right:16px;background:#FF5E5B;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:99">☕ Invitame un Cafe</a>
 </body>
 </html>
