@@ -48,7 +48,7 @@
   <label for="escenario">Escenario:</label>
   <select id="escenario">
     <option value="azar">Al Azar (real, con mala suerte)</option>
-    <option value="optimo">Óptimo (sin mala suerte, cada sobre te da lo que te falta)</option>
+    <option value="optimo">Óptimo (sin repetidas, pero respetando rareza)</option>
   </select>
   <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
   <input type="number" id="simulaciones" value="100" min="10" max="10000">
@@ -134,29 +134,25 @@ function sortearRareza(lista){
   for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
   return lista[lista.length-1][0];
 }
-function abrirSobreDesdePool(tipo, poolPorRareza){
+// CORREGIDO: sortea del mismo pool que incluye los extras, por eso ya salen las -x
+function abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo){
   const e=EXP[tipo];
   const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
   const sobre=[];
   for(const lista of slots){
     const rareza=sortearRareza(lista);
     const candidatas=poolPorRareza[rareza]||[];
-    if(candidatas.length) sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
-    else {
-      const todas=Object.values(poolPorRareza).flat();
-      sobre.push(todas[Math.floor(Math.random()*todas.length)]);
+    if(!candidatas.length) continue;
+    if(esOptimo){
+      // Óptimo CORREGIDO: respeta rareza, pero si te sale esa rareza te da una que te falta
+      const faltDeEsaRareza=candidatas.filter(c=>faltantesSet.has(c)&&!tengo.has(c));
+      if(faltDeEsaRareza.length) sobre.push(faltDeEsaRareza[Math.floor(Math.random()*faltDeEsaRareza.length)]);
+      else sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
+    } else {
+      sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
     }
   }
   return sobre;
-}
-function abrirSobrePorTipo(tipo){
-  const e=EXP[tipo];
-  const sortear=(lista)=>{
-    const r=Math.random()*100;
-    for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]+"-"+Math.floor(Math.random()*lista[i][1]); }
-    const last=lista[lista.length-1]; return last[0]+"-"+Math.floor(Math.random()*last[1]);
-  };
-  return [sortear(e.c123),sortear(e.c123),sortear(e.c123),sortear(e.c4),sortear(e.c5)];
 }
 const OPCIONES=[
 ["Genes","Genes Formidables",226,285],["Isla","Isla Singular",68,86],["Pugna","Pugna Espacio Temporal",155,205],["Luz","Luz Triunfal",75,96],["Festival","Festival Brillante",70,70],
@@ -165,14 +161,16 @@ const OPCIONES=[
 ["Megavariocolor","Megavariocolor",69,87],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,95],
 ["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96]
 ];
-const K = { Genes: 3, Pugna: 2, Guardianes: 2, Saber: 2 };
-function getK(tipo){ return K[tipo] || 1; }
+// CORREGIDO: k ya no multiplica. Genes no es x3, abres 1 sobre a la vez.
+function getK(tipo){ return 1; }
 function getPool(tipo, cant){
   const base = EXP[tipo].pool;
   if(cant <= base.length) return base.slice(0, cant);
   const falta = cant - base.length;
   const extras = [];
-  const rarezasExtra = ["★","★★","★★★","✨","✨✨","👑"];
+  // CORREGIDO: NUNCA inventar 👑. En Genes solo hay 3 👑 reales.
+  // Los 59 extras de Todas son ★ / ★★ / ★★★ / ✨ / ✨✨ secretas.
+  const rarezasExtra = ["★","★★","★★★","✨","✨✨"];
   for(let i = 0; i < falta; i++){
     const r = rarezasExtra[i % rarezasExtra.length];
     extras.push(r + "-x" + i);
@@ -201,7 +199,10 @@ function generarInputsFaltantes(){
 function leerFaltantes(){
   let arr=[];
   document.querySelectorAll('#faltantes input').forEach(inp=>{
-    const num=parseInt(inp.value)||0;
+    let num=parseInt(inp.value)||0;
+    const max=parseInt(inp.max)||999;
+    // Clamp por seguridad: no puedes pedir más de las que existen
+    if(num>max){ num=max; inp.value=max; }
     const r=inp.dataset.rareza;
     for(let i=0;i<num;i++) arr.push(r);
   });
@@ -265,21 +266,15 @@ if(cartasYa === 0 && totalFaltantes === 0){
     const base=poolN.filter(c=>!faltantesSet.has(c));
     const tengo=new Set(base);
     let sobres=0, repetidas=0;
+    const esOptimo = (escenario==="optimo");
     while(tengo.size<n){
-      if(escenario==="optimo"){
-        const faltAhora=[...faltantesSet].filter(c=>!tengo.has(c));
-        const cuantos=Math.min(5,faltAhora.length);
-        for(let i=0;i<cuantos;i++) tengo.add(faltAhora[i]);
-        sobres++;
-      } else {
-        const sobre=abrirSobreDesdePool(tipo, poolPorRareza);
-        for(const c of sobre){
-          if(!objetivo.has(c)) continue;
-          if(tengo.has(c)) repetidas++;
-          else tengo.add(c);
-        }
-        sobres++;
+      const sobre=abrirSobre(tipo, poolPorRareza, tengo, faltantesSet, esOptimo);
+      for(const c of sobre){
+        if(!objetivo.has(c)) continue;
+        if(tengo.has(c)){ if(!esOptimo) repetidas++; }
+        else tengo.add(c);
       }
+      sobres++;
       if(sobres>50000) break;
     }
     resultados.push(sobres);
