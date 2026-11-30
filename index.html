@@ -51,7 +51,7 @@
     <option value="optimo">Óptimo (sin mala suerte, cada sobre te da lo que te falta)</option>
   </select>
   <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
-  <input type="number" id="simulaciones" value="1000" min="10" max="10000">
+  <input type="number" id="simulaciones" value="100" min="10" max="10000">
   <label for="cartasQueTengo">¿Cuántas cartas diferentes ya tienes? (opcional):</label>
   <input type="number" id="cartasQueTengo" value="0" min="0">
   <label>¿Qué rareza te falta?</label>
@@ -129,24 +129,34 @@ for(const k in EXP){
   }
   EXP[k].pool=pool;
 }
-function sortearCarta(lista){
+function sortearRareza(lista){
   const r=Math.random()*100;
-  for(let i=0;i<lista.length;i++){
-    if(r<lista[i][2]) return lista[i][0]+"-"+Math.floor(Math.random()*lista[i][1]);
+  for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
+  return lista[lista.length-1][0];
+}
+function abrirSobreDesdePool(tipo, poolPorRareza){
+  const e=EXP[tipo];
+  const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
+  const sobre=[];
+  for(const lista of slots){
+    const rareza=sortearRareza(lista);
+    const candidatas=poolPorRareza[rareza]||[];
+    if(candidatas.length) sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
+    else {
+      const todas=Object.values(poolPorRareza).flat();
+      sobre.push(todas[Math.floor(Math.random()*todas.length)]);
+    }
   }
-  const last=lista[lista.length-1];
-  return last[0]+"-"+Math.floor(Math.random()*last[1]);
+  return sobre;
 }
 function abrirSobrePorTipo(tipo){
   const e=EXP[tipo];
-  return [sortearCarta(e.c123),sortearCarta(e.c123),sortearCarta(e.c123),sortearCarta(e.c4),sortearCarta(e.c5)];
-}
-function abrirSobreSegunN(n,tipo){
-  if(EXP[tipo]) return abrirSobrePorTipo(tipo);
-  if(n===68||n===86) return abrirSobrePorTipo('Isla');
-  if(n===75||n===96) return abrirSobrePorTipo('Luz');
-  if(n===72||n===111) return abrirSobrePorTipo('Festival');
-  return abrirSobrePorTipo('Isla');
+  const sortear=(lista)=>{
+    const r=Math.random()*100;
+    for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]+"-"+Math.floor(Math.random()*lista[i][1]); }
+    const last=lista[lista.length-1]; return last[0]+"-"+Math.floor(Math.random()*last[1]);
+  };
+  return [sortear(e.c123),sortear(e.c123),sortear(e.c123),sortear(e.c4),sortear(e.c5)];
 }
 const OPCIONES=[
 ["Genes","Genes Formidables",226,285],["Isla","Isla Singular",68,86],["Pugna","Pugna Espacio Temporal",155,205],["Luz","Luz Triunfal",75,96],["Festival","Festival Brillante",70,70],
@@ -206,7 +216,7 @@ async function simular(){
   const [tipo,nStr]=document.getElementById('expansion').value.split('|');
   const n=parseInt(nStr);
   const escenario=document.getElementById('escenario').value;
-  const simsInput=parseInt(document.getElementById('simulaciones').value)||1000;
+  const simsInput=parseInt(document.getElementById('simulaciones').value)||100;
   const sims=(n>230) ? Math.min(simsInput,50) : simsInput;
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
   let faltantesRarezas = leerFaltantes();
@@ -262,7 +272,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
         for(let i=0;i<cuantos;i++) tengo.add(faltAhora[i]);
         sobres++;
       } else {
-        const sobre=abrirSobrePorTipo(tipo);
+        const sobre=abrirSobreDesdePool(tipo, poolPorRareza);
         for(const c of sobre){
           if(!objetivo.has(c)) continue;
           if(tengo.has(c)) repetidas++;
