@@ -41,8 +41,8 @@
   .esc-box span{display:block;color:#555;font-size:12px}
   .esc-box b{display:block;font-size:16px;margin-top:4px;color:#111}
   .esc-box.active{border-color:#e3350d;background:#FFF3CD}
-  .relojes-box{background:#FFCB05;border:2px solid #E8A800;border-radius:12px;padding:14px 16px;margin:14px 0;color:#111}
-  .relojes-box b.titulo{display:block;font-size:16px;margin-bottom:8px}
+  .relojes-box{background:#FFFFFF;border:2px solid #2A75BB;border-radius:12px;padding:14px 16px;margin:14px 0;color:#111111}
+  .relojes-box b.titulo{display:block;font-size:16px;margin-bottom:8px;color:#1A237E}
   .relojes-box ul{list-style:none;margin:0;padding:0}
   .relojes-box li{padding:6px 0;border-top:1px dashed rgba(0,0,0,.2);font-size:15px}
   .relojes-box li:first-child{border-top:none}
@@ -59,7 +59,7 @@
   <div id="escenarioWrap">
     <label>Escenario:</label>
     <div class="esc-wrap" id="escWrap">
-      <div class="esc-box active" id="boxAzar"><b>🎲 Al Azar</b><span>El mono elige el sobre a ciegas</span></div>
+      <div class="esc-box active" id="boxAzar"><b>🎲 Al Azar</b><span>Abre el sobre a ciegas</span></div>
       <div class="esc-box" id="boxOptimo"><b>✨ Óptimo</b><span>Abres el sobre que más te falta</span></div>
     </div>
   </div>
@@ -75,9 +75,9 @@
   <div id="faltanSobres">Aquí te voy a decir cuántos sobres te faltan para completar tu colección.</div>
   <div class="stats">
     <div class="stat"><span>Media (promedio)</span><b id="media">-</b></div>
-    <div class="stat"><span>Mediana</span><b id="mediana">-</b></div>
+    <div class="stat"><span>Mediana (real) </span><b id="mediana">-</b></div>
     <div class="stat"><span>P90 (90% lo logra con)</span><b id="p90">-</b></div>
-    <div class="stat"><span>Máximo</span><b id="maximo">-</b></div>
+    <div class="stat"><span>Máximo(peor caso)</span><b id="maximo">-</b></div>
   </div>
   <div class="stats2">
     <div class="stat2"><span>Cartas repetidas en promedio (duplicadas que te sobran)</span><b id="repetidas">-</b></div>
