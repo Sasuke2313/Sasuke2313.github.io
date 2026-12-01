@@ -109,7 +109,7 @@ function dibujarGrafico(datos){
   ctx.fillText(min+' sobres',5,c.height-5); ctx.fillText(max+' sobres',c.width-80,c.height-5);
 }
 const EXP = {
-  Genes:{c123:[["♦",150,100]],c4:[["♦♦",35,89.99],["♦♦♦",14,5],["♦♦♦♦",5,1.667],["★",8,2.572],["★★",10,0.5],["★★★",1,0.222],["👑",3,0.04]],c5:[["♦♦",35,59.998],["♦♦♦",14,20],["♦♦♦♦",5,6.667],["★",8,10.286],["★★",10,2],["★★★",1,0.889],["👑",3,0.16]]},
+  Genes:{c123:[["♦",102,100]],c4:[["♦♦",67,89.99],["♦♦♦",42,5],["♦♦♦♦",15,1.667],["★",24,2.572],["★★",29,0.5],["★★★",3,0.222],["👑",3,0.04]],c5:[["♦♦",67,59.998],["♦♦♦",42,20],["♦♦♦♦",15,6.667],["★",24,10.286],["★★",29,2],["★★★",3,0.889],["👑",3,0.16]]},
   Isla:{c123:[["♦",32,61.48],["♦♦",28,30.83],["♦♦♦",4,7.07],["♦♦♦♦",4,0.62]],c4:[["♦♦",28,80.22],["♦♦♦",4,15.8],["♦♦♦♦",4,3.05],["★",11,0.76],["★★",6,0.15],["★★★",1,0.02]],c5:[["♦♦",28,46.15],["♦♦♦",4,28.85],["♦♦♦♦",4,14.36],["★",11,9.0],["★★",6,1.54],["★★★",1,0.10]]},
   Pugna:{c123:[["♦",75,100]],c4:[["♦♦",34,89.99],["♦♦♦",14,5],["♦♦♦♦",5,1.667],["★",12,2.572],["★★",12,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",34,59.998],["♦♦♦",14,20],["♦♦♦♦",5,6.667],["★",12,10.286],["★★",12,2],["★★★",1,0.889],["👑",2,0.16]]},
   Luz:{c123:[["♦",31,50.47],["♦♦",33,40.87],["♦♦♦",10,8.17],["♦♦♦♦",1,0.49]],c4:[["♦♦",33,80.45],["♦♦♦",10,12.40],["♦♦♦♦",1,6.62],["★",17,0.50],["★★",4,0.03]],c5:[["♦♦",33,46.05],["♦♦♦",10,23.70],["♦♦♦♦",1,17.46],["★",17,12.03],["★★",4,0.76]]},
@@ -201,6 +201,25 @@ const OPCIONES=[
 function getK(tipo){ return 1; }
 function getPool(tipo, cant){
   const base = EXP[tipo].pool;
+  const op = OPCIONES.find(o => o[0] === tipo);
+  const esCompleta = op && cant === op[2]; // ej. Genes 226, Pugna 155
+
+  // COLECCIÓN COMPLETA = solo rombos
+  if(esCompleta){
+    const soloRombos = base.filter(id => ["♦","♦♦","♦♦♦","♦♦♦♦"].includes(id.split("-")[0]));
+    if(soloRombos.length >= cant) return soloRombos.slice(0, cant);
+    // Si el base trae menos rombos que los que dice OPCIONES, completa con rombos
+    const falta = cant - soloRombos.length;
+    const extras = [];
+    const lista = ["♦","♦♦","♦♦♦","♦♦♦♦"];
+    for(let i = 0; i < falta; i++){
+      const r = lista[i % lista.length];
+      extras.push(r + "-x" + i);
+    }
+    return [...soloRombos, ...extras];
+  }
+
+  // TODAS = como lo tenías
   if(cant <= base.length) return base.slice(0, cant);
   const falta = cant - base.length;
   const extras = [];
@@ -376,6 +395,6 @@ if(cartasYa === 0 && totalFaltantes === 0){
   }
 }
 </script>
-<a href="https://ko-fi.com/christianlagunes" target="_blank" rel="noopener" style="position:fixed;bottom:16px;right:16px;background:#FF5E5B;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:99">☕ Invitame un Cafe</a>
+<a href="https://ko-fi.com/sasukeloco2313" target="_blank" rel="noopener" style="position:fixed;bottom:16px;right:16px;background:#FF5E5B;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:99">☕ Invitame un Cafe</a>
 </body>
 </html>
