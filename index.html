@@ -128,6 +128,7 @@ const EXP = {
   Maravillas:{c123:[["♦",29,100]],c4:[["♦♦",27,89.99],["♦♦♦",8,5],["♦♦♦♦",5,1.667],["★",8,2.572],["★★",12,0.499],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",27,59.998],["♦♦♦",8,20],["♦♦♦♦",5,6.667],["★",8,10.286],["★★",12,2],["★★★",1,0.889],["👑",2,0.16]]},
   Dominador:{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",22,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",22,2],["★★★",2,0.889],["👑",2,0.16]]},
   Rocket:{c123:[["♦",32,100]],c4:[["♦♦",26,89.99],["♦♦♦",8,5],["♦♦♦♦",6,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",26,59.998],["♦♦♦",8,20],["♦♦♦♦",6,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]}
+  Dual:{c123:[["♦",57,100]], c4:[["♦♦",42,89.99],["♦♦♦",20,5],["♦♦♦♦",12,1.667],["★",24,2.572],["★★",30,0.5],["★★★",1,0.222],["👑",3,0.04]], c5:[["♦♦",42,60],["♦♦♦",20,20],["♦♦♦♦",12,6.667],["★",24,10.286],["★★",30,2],["★★★",1,0.889],["👑",3,0.16]]},
 };
 // CORREGIDO: Normalizar probabilidades a 100.
 // En Guardianes y Saber el c5 sumaba 100.366, por eso la 👑 quedaba en [100.166,100.366)
@@ -152,7 +153,8 @@ const PACKS = {
   Genes:["Charizard","Pikachu","Mewtwo"],
   Pugna:["Dialga","Palkia"],
   Guardianes:["Solgaleo","Lunala"],
-  Saber:["Ho-Oh","Lugia","Suicune"]
+  Saber:["Ho-Oh","Lugia"]
+  Dual:["Mega-Mewtwo X","Pikachu"],
 };
 function construirPacks(tipo, poolN, poolPorRarezaCompleto){
   const nombres = PACKS[tipo] || ["Único"];
@@ -186,7 +188,9 @@ const OPCIONES=[
 ["Guardianes","Guardianes Celestiales",161,241],["Crisis","Crisis Dimensional",69,103],["Eevee","Arboleda de Eevee",68,107],["Saber","Saber Celeste y Marino",155,233],
 ["Fuego","Fuego Carmesi",68,88],["Desfile","Desfile de Ensueño",83,83],["Encantos","Encantos de Paldea",85,117],
 ["Megavariocolor","Megavariocolor",69,87],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,95],
-["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96]
+["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96],
+["Dual","Fusion Dual",189,219]
+  
 ];
 function getK(tipo){ return 1; }
 function getPool(tipo, cant){
