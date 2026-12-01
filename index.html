@@ -131,9 +131,6 @@ const EXP = {
   Rocket:{c123:[["♦",32,100]],c4:[["♦♦",26,89.99],["♦♦♦",8,5],["♦♦♦♦",6,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",26,59.998],["♦♦♦",8,20],["♦♦♦♦",6,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]},
   Dual:{c123:[["♦",57,100]], c4:[["♦♦",42,89.99],["♦♦♦",20,5],["♦♦♦♦",12,1.667],["★",24,2.572],["★★",30,0.5],["★★★",1,0.222],["👑",3,0.04]], c5:[["♦♦",42,60],["♦♦♦",20,20],["♦♦♦♦",12,6.667],["★",24,10.286],["★★",30,2],["★★★",1,0.889],["👑",3,0.16]]},
 };
-// CORREGIDO: Normalizar probabilidades a 100.
-// En Guardianes y Saber el c5 sumaba 100.366, por eso la 👑 quedaba en [100.166,100.366)
-// y Math.random()*100 nunca llegaba ahí. La 👑 era imposible y pegaba en 50001.
 for(const k in EXP){
   for(const slot of ['c123','c4','c5']){
     let suma = EXP[k][slot].reduce((a,[,,t])=>a+t,0);
@@ -219,7 +216,7 @@ function getPool(tipo, cant){
     return [...soloRombos, ...extras];
   }
 
-  // TODAS = como lo tenías
+  // TODAS 
   if(cant <= base.length) return base.slice(0, cant);
   const falta = cant - base.length;
   const extras = [];
@@ -286,7 +283,8 @@ async function simular(){
   const n=parseInt(nStr);
   const escenario=escenarioActual;
   const simsInput=parseInt(document.getElementById('simulaciones').value)||100;
-  const sims=simsInput;
+  const sims=Math.max(5000, simsInput);
+  document.getElementById('simulaciones').value = sims;
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
   let faltantesRarezas = leerFaltantes();
   let totalFaltantes = faltantesRarezas.length;
