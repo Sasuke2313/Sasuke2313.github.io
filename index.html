@@ -158,28 +158,32 @@ const PACKS = {
   Mega: ["Mega Blaziken","Mega Gyarados","Mega Altaria"],
   Dual:["Mega-Mewtwo X","Pikachu"],
 };
-function construirPacks(tipo, poolN, poolPorRarezaCompleto){
+function construirPacks(tipo, poolN){
   const nombres = PACKS[tipo] || ["Único"];
   const packs = nombres.map(()=>[]);
   poolN.forEach((id, idx)=>{ packs[idx % packs.length].push(id); });
-  return packs.map((lista,i)=>({
-    nombre:nombres[i],
-    cartas:lista,
-    porRareza:poolPorRarezaCompleto
-  }));
+  return packs.map((lista,i)=>{
+    const porRareza = {};
+    lista.forEach(id=>{
+      const r = id.split('-')[0];
+      if(!porRareza[r]) porRareza[r]=[];
+      porRareza[r].push(id);
+    });
+    return { nombre: nombres[i], cartas: lista, porRareza };
+  });
 }
 function sortearRareza(lista){
   const r=Math.random()*100;
   for(let i=0;i<lista.length;i++){ if(r<lista[i][2]) return lista[i][0]; }
   return lista[lista.length-1][0];
 }
-function abrirSobre(tipo, poolPorRareza){
-  const e=EXP[tipo];
-  const slots=[e.c123,e.c123,e.c123,e.c4,e.c5];
-  const sobre=[];
+function abrirSobre(tipo, pack){
+  const e = EXP[tipo];
+  const slots = [e.c123, e.c123, e.c123, e.c4, e.c5];
+  const sobre = [];
   for(const lista of slots){
-    const rareza=sortearRareza(lista);
-    const candidatas=poolPorRareza[rareza]||[];
+    const rareza = sortearRareza(lista);
+    const candidatas = pack.porRareza[rareza] || [];
     if(!candidatas.length) continue;
     sobre.push(candidatas[Math.floor(Math.random()*candidatas.length)]);
   }
@@ -294,7 +298,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
   const poolN=getPool(tipo, n);
   const poolPorRareza={};
   poolN.forEach(id=>{ const r=id.split('-')[0]; if(!poolPorRareza[r]) poolPorRareza[r]=[]; poolPorRareza[r].push(id); });
-  const packs = construirPacks(tipo, poolN, poolPorRareza);
+  const packs = construirPacks(tipo, poolN);
   const resultados=[], listaRepetidas=[];
   for(let s=0;s<sims;s++){
     if(s%5===0){
@@ -326,7 +330,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
       } else {
         packIdx = Math.floor(Math.random()*packs.length);
       }
-      const sobre=abrirSobre(tipo, packs[packIdx].porRareza);
+      const sobre=abrirSobre(tipo, packs[packIdx]);
       for(const c of sobre){
         if(!objetivo.has(c)) continue;
         if(tengo.has(c)){ repetidas++; }
@@ -339,8 +343,8 @@ if(cartasYa === 0 && totalFaltantes === 0){
     listaRepetidas.push(repetidas);
   }
   const k = getK(tipo);
-  const med=resultados.reduce((a,b)=>a+b,0)/resultados.length * k;
-  const medn=mediana(resultados) * k, p90=percentil(resultados,90) * k, max=Math.max(...resultados) * k;
+  const med = resultados.reduce((a,b)=>a+b,0)/resultados.length;
+  const medn = mediana(resultados), p90 = percentil(resultados,90), max = Math.max(...resultados);
   const promRepetidas=listaRepetidas.reduce((a,b)=>a+b,0)/listaRepetidas.length;
   const bench=benchmarkUniforme(n,totalFaltantes);
   const RELOJES_POR_SOBRE = 12;
@@ -366,7 +370,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
   '<li>⏳ P90 (90% de los casos): <b>' + Math.round(p90) + ' sobres</b> o menos = <b>' + relojesP90 + ' relojes</b></li>' +
   '</ul></div>' +
   '<div>Si Todas las cartas salieran igual (sin rarezas), solo necesitarías <b>' + Math.round(bench) + ' sobres</b>. Pero como las raras salen menos, necesitas más. <b>' + textoDif + '</b></div>';
-  dibujarGrafico(resultados.map(v => v * k));
+  dibujarGrafico(resultados);
   } finally {
     btn.disabled=false; btn.textContent='CALCULAR';
   }
