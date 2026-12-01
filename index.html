@@ -119,6 +119,7 @@ const EXP = {
   Eevee:{c123:[["♦",32,100]],c4:[["♦♦",23,88.99],["♦♦♦",8,4.952],["♦♦♦♦",6,1.662],["★",9,2.565],["★★",13,0.494],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.073]],c5:[["♦♦",23,56.0],["♦♦♦",8,19.808],["♦♦♦♦",6,6.66],["★",9,10.287],["★★",13,1.989],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.186]]},
   Saber:{c123:[["♦",59,100]],c4:[["♦♦",34,89],["♦♦♦",14,4.952],["♦♦♦♦",5,1.667],["★",12,2.572],["★★",14,0.5],["★★★",1,0.222],["✨",10,0.71]],c5:[["♦♦",34,56],["♦♦♦",14,19.81],["♦♦♦♦",5,6.667],["★",12,10.286],["★★",14,2],["★★★",1,0.889],["✨",10,2.85],["✨✨",4,1.664],["👑",2,0.20]]},
   Manantial:{c123:[["♦",32,100]],c4:[["♦♦",23,88.99],["♦♦♦",11,4.952],["♦♦♦♦",5,1.665],["★",6,2.57],["★★",12,0.492],["★★★",1,0.222],["✨",10,0.71],["✨✨",4,0.332],["👑",1,0.067]],c5:[["♦♦",23,56.0],["♦♦♦",11,19.808],["♦♦♦♦",5,6.66],["★",6,10.285],["★★",12,1.992],["★★★",1,0.888],["✨",10,2.85],["✨✨",4,1.332],["👑",1,0.185]]},
+  Mega:{c123:[["♦",101,100]],c4:[["♦♦",67,89.99],["♦♦♦",43,5],["♦♦♦♦",15,1.667],["★",24,2.572],["★★",28,0.5],["★★★",3,0.222],["👑",3,0.04]],c5:[["♦♦",67,60],["♦♦♦",43,20],["♦♦♦♦",15,6.667],["★",24,10.286],["★★",28,2],["★★★",3,0.889],["👑",3,0.16]]},
   Fuego:{c123:[["♦",32,100]],c4:[["♦♦",24,89.99],["♦♦♦",8,5],["♦♦♦♦",5,0.925],["★",6,2.568],["★★",11,0.495],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",24,60],["♦♦♦",8,20],["♦♦♦♦",5,6.665],["★",6,10.284],["★★",11,1.991],["★★★",1,0.888],["👑",2,0.158]]},
   Desfile:{c123:[["♦",66,100]],c4:[["♦♦",51,89.99],["♦♦♦",28,5],["♦♦♦♦",10,1.667],["★",24,2.572],["★★",23,0.5],["★★★",2,0.222],["👑",2,0.04]],c5:[["♦♦",51,59.998],["♦♦♦",28,20],["♦♦♦♦",10,6.667],["★",24,10.286],["★★",23,2],["★★★",2,0.889],["👑",2,0.16]]},
   Encantos:{c123:[["♦",43,100]],c4:[["♦♦",33,89.99],["♦♦♦",12,5],["♦♦♦♦",5,1.667],["★",6,2.572],["★★",15,0.5],["★★★",1,0.222],["👑",2,0.04]],c5:[["♦♦",33,59.998],["♦♦♦",12,20],["♦♦♦♦",5,6.667],["★",6,10.286],["★★",15,2],["★★★",1,0.889],["👑",2,0.16]]},
@@ -154,6 +155,7 @@ const PACKS = {
   Pugna:["Dialga","Palkia"],
   Guardianes:["Solgaleo","Lunala"],
   Saber:["Ho-Oh","Lugia"],
+  Mega: ["Mega Blaziken,"Mega Gyarados",Mega Altaria"],
   Dual:["Mega-Mewtwo X","Pikachu"],
 };
 function construirPacks(tipo, poolN, poolPorRarezaCompleto){
@@ -186,7 +188,7 @@ function abrirSobre(tipo, poolPorRareza){
 const OPCIONES=[
 ["Genes","Genes Formidables",226,285],["Isla","Isla Singular",68,86],["Pugna","Pugna Espacio Temporal",155,205],["Luz","Luz Triunfal",75,96],["Festival","Festival Brillante",70,70],
 ["Guardianes","Guardianes Celestiales",161,241],["Crisis","Crisis Dimensional",69,103],["Eevee","Arboleda de Eevee",68,107],["Saber","Saber Celeste y Marino",155,233],
-["Fuego","Fuego Carmesi",68,88],["Desfile","Desfile de Ensueño",83,83],["Encantos","Encantos de Paldea",85,117],
+["Mega","MegaAscenso"],["Fuego","Fuego Carmesi",68,88],["Desfile","Desfile de Ensueño",83,83],["Encantos","Encantos de Paldea",85,117],
 ["Megavariocolor","Megavariocolor",69,87],["Aura","Aura Pulsante",77,77],["Impulso","Impulso Paradoxico",74,95],
 ["Maravillas","Maravillas Cotidianas",68,92],["Dominador","Dominador de los Cielos",78,78],["Rocket","La Ambición del Equipo Rocket",72,96],
 ["Dual","Fusion Dual",131,219]
@@ -207,7 +209,7 @@ function getPool(tipo, cant){
   }
   return [...base, ...extras];
 }
-const CON_ESCENARIO = ["Genes","Pugna","Guardianes","Saber","Dual"];
+const CON_ESCENARIO = ["Genes","Pugna","Guardianes","Saber","Mega","Dual"];
 let escenarioActual = "azar";
 function actualizarEscenarioUI(){
   const [tipo] = document.getElementById('expansion').value.split('|');
