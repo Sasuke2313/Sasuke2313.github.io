@@ -63,8 +63,8 @@
       <div class="esc-box" id="boxOptimo"><b>✨ Óptimo</b><span>Abres el sobre que más te falta</span></div>
     </div>
   </div>
-  <label for="simulaciones">Número de simulaciones (ej. 1000):</label>
-  <input type="number" id="simulaciones" value="100" min="10" max="10000">
+  <label for="simulaciones">Número de simulaciones (10,000 = preciso):</label>
+  <input type="number" id="simulaciones" value="10000" min="5000" max="20000">
   <label for="cartasQueTengo">¿Cuántas cartas diferentes ya tienes? (opcional):</label>
   <input type="number" id="cartasQueTengo" value="0" min="0">
   <label>¿Qué rareza te falta?</label>
@@ -91,7 +91,7 @@
 <script>
 const mediana = arr => { const s=[...arr].sort((a,b)=>a-b), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
 const percentil = (arr,p) => { const s=[...arr].sort((a,b)=>a-b); return s[Math.floor(s.length*p/100)]; };
-const benchmarkUniforme = n => { let h=0; for(let i=1;i<=n;i++) h+=1/i; return (n*h)/5; };
+const benchmarkUniforme = (total, faltantes) => { let h=0; for(let i=1;i<=faltantes;i++) h+=1/i; return (total*h)/5; };
 function dibujarGrafico(datos){
   const c=document.getElementById('grafico'), ctx=c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height);
@@ -263,7 +263,7 @@ async function simular(){
   const n=parseInt(nStr);
   const escenario=escenarioActual;
   const simsInput=parseInt(document.getElementById('simulaciones').value)||100;
-  const sims=(n>230) ? Math.min(simsInput,50) : simsInput;
+  const sims=simsInput;
   const cartasYa=parseInt(document.getElementById('cartasQueTengo').value)||0;
   let faltantesRarezas = leerFaltantes();
   let totalFaltantes = faltantesRarezas.length;
@@ -342,7 +342,7 @@ if(cartasYa === 0 && totalFaltantes === 0){
   const med=resultados.reduce((a,b)=>a+b,0)/resultados.length * k;
   const medn=mediana(resultados) * k, p90=percentil(resultados,90) * k, max=Math.max(...resultados) * k;
   const promRepetidas=listaRepetidas.reduce((a,b)=>a+b,0)/listaRepetidas.length;
-  const bench=benchmarkUniforme(totalFaltantes);
+  const bench=benchmarkUniforme(n,totalFaltantes);
   const RELOJES_POR_SOBRE = 12;
   const relojesMedia = Math.round(med) * RELOJES_POR_SOBRE;
   const relojesMediana = Math.round(medn) * RELOJES_POR_SOBRE;
